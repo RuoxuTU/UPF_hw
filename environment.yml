@@ -1,0 +1,13 @@
+# DeCoR candidate exercise — conda environment definition
+# Tested with: Python 3.13.18, macOS (Apple Silicon), CPU only
+# Recreate with:  conda env create -f environment.yml
+# Then activate:  conda activate upf_hw
+
+name: upf_hw
+channels:
+  - defaults
+dependencies:
+  - python=3.13
+  - pip
+  - pip:
+      - -r requirements.txt

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Virtual envs (keep envs out of the repo; see environment.yml / requirements.txt)
+.venv/
+venv/
+
+# Large local artifacts (model weights live in HF cache, not here)
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Editor
+.vscode/
+.idea/
