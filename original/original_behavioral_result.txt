@@ -1,8 +1,3 @@
-# Baseline behavioural sanity check (starter script, unmodified)
-# Date: 2026-12-05
-# Env: conda upf_hw, Python 3.13.18, torch 2.15.0, transformers 5.26.0
-# Model: Qwen/Qwen2.5-1.5B-Instruct, float32, 4 CPU threads
-
 OK   Alice likes Bob.       Who likes the other person?  expected=Alice predicted=Alice
 OK   Bob likes Alice.       Who likes the other person?  expected=Bob   predicted=Bob
 OK   Alice hates Bob.       Who hates the other person?  expected=Alice predicted=Alice
@@ -39,6 +34,7 @@ OK   Mary hates John.       Who hates the other person?  expected=Mary  predicte
 OK   John hates Mary.       Who hates the other person?  expected=John  predicted=John
 OK   Mary helps John.       Who helps the other person?  expected=Mary  predicted=Mary
 OK   John helps Mary.       Who helps the other person?  expected=John  predicted=John
+
 SUMMARY (chance accuracy per question: 50%)
 accuracy: 36/36 = 100.0%
 minimal pairs with both answers correct: 18/18

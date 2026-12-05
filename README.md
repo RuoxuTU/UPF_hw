@@ -13,10 +13,14 @@ behavioural sanity check provided by the DeCoR team (see `starter/`).
 ├── starter/               # original material provided by the DeCoR team (unmodified)
 │   ├── decor_homework_outline.txt   # assignment text
 │   └── binding_sanity_check.py      # behavioural sanity check
-├── src/                   # our scripts (data generation, representational analyses)
-├── data/                  # generated datasets
-├── results/               # experiment outputs
-└── report/                # final report
+├── results/               # baseline sanity check output (starter script)
+└── test/                  # our experiment (same framework: src/data/results/report)
+    ├── README.md          # experiment run instructions (incl. GPU server notes)
+    ├── src/               # generate_dataset, behavioural_check,
+    │   │                  #   extract_hidden_states, probe
+    ├── data/              # generated datasets
+    ├── results/           # experiment outputs
+    └── report/            # experiment design + final report
 ```
 
 ## Environment setup

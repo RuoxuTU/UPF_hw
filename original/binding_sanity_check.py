@@ -6,6 +6,8 @@
 # For each question, we compare the probabilities of the two names in the sentence.
 
 from itertools import combinations
+import sys
+from pathlib import Path
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -14,6 +16,25 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
 NAMES = ["Alice", "Bob", "Mary", "John"]
 VERBS = ["likes", "hates", "helps"]
+
+# Results are saved next to this script (originally starter/).
+OUTPUT_FILE = Path(__file__).resolve().parent / "original_behavioral_result.txt"
+
+
+class Tee:
+    """Mirror everything written to stdout into the results file."""
+
+    def __init__(self, path):
+        self.console = sys.stdout
+        self.file = open(path, "w")
+
+    def write(self, text):
+        self.console.write(text)
+        self.file.write(text)
+
+    def flush(self):
+        self.console.flush()
+        self.file.flush()
 
 
 def main():
@@ -76,4 +97,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    tee = Tee(OUTPUT_FILE)
+    sys.stdout = tee
+    try:
+        main()
+    finally:
+        tee.flush()
+        sys.stdout = tee.console
+        tee.file.close()
