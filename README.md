@@ -10,10 +10,10 @@ behavioural sanity check provided by the DeCoR team (see `starter/`).
 ├── README.md              # this file
 ├── requirements.txt       # exact pip dependency pins
 ├── environment.yml        # conda environment definition
-├── starter/               # original material provided by the DeCoR team (unmodified)
+├── original/              # original material provided by the DeCoR team
 │   ├── decor_homework_outline.txt   # assignment text
-│   └── binding_sanity_check.py      # behavioural sanity check
-├── results/               # baseline sanity check output (starter script)
+│   ├── binding_sanity_check.py      # behavioural sanity check
+│   └── original_behavioral_result.txt  # its output (baseline 36/36)
 └── test/                  # our experiment (same framework: src/data/results/report)
     ├── README.md          # experiment run instructions (incl. GPU server notes)
     ├── src/               # generate_dataset, behavioural_check,

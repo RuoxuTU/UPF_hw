@@ -20,10 +20,13 @@ test/
                            #   the final report
 ```
 
-- The original starter material stays unmodified at the repo root in `starter/`.
-- The baseline sanity check output stays at the repo root in `results/`.
+- The starter material provided by the DeCoR team lives at the repo root in
+  `original/` (the sanity check script was lightly edited to save its output
+  to a file).
 - Full design rationale (hypothesis, dataset choices, analysis, workflow):
   see [report/experiment_design.md](report/experiment_design.md).
+- Final report (results, interpretation, limitations, AI-tool statement):
+  [report/report.pdf](report/report.pdf) (source: `report/report.tex`).
 
 ## Dataset (already generated and committed)
 
