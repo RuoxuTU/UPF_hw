@@ -224,9 +224,9 @@ def make_figures(summary, names, verbs, layers, n_positions, figdir):
     fig, ax = plt.subplots(figsize=(7, 3.5))
     ax.axhline(chance, color=INK_SEC, linestyle="--", linewidth=1,
                zorder=1)
-    ax.annotate(f"chance ({chance:.1%})", xy=(ls[-1], chance),
+    ax.annotate(f"chance ({chance:.1%})", xy=(ls[0], chance),
                 xytext=(4, 7), textcoords="offset points",
-                color=INK_SEC, fontsize=8, ha="right", va="bottom")
+                color=INK_SEC, fontsize=8, ha="left", va="bottom")
     ax.plot(ls, subj, color=SERIES_SUBJ, linewidth=2, marker="o",
             markersize=3, label="subject (first-mentioned)", zorder=3)
     ax.plot(ls, obj, color=SERIES_OBJ, linewidth=2, marker="o",
@@ -239,7 +239,7 @@ def make_figures(summary, names, verbs, layers, n_positions, figdir):
     ax.set_ylabel("decoding accuracy")
     ax.set_ylim(0, 1.0)
     ax.set_xticks(list(range(0, max(ls) + 1, 3)))
-    ax.legend(frameon=False, loc="upper left", fontsize=8)
+    ax.legend(frameon=False, loc="lower right", fontsize=8)
     for spine in ("top", "right"):
         ax.spines[spine].set_visible(False)
     fig.tight_layout()

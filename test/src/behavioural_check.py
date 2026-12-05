@@ -22,6 +22,7 @@ from datetime import datetime
 from pathlib import Path
 
 import torch
+import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 HERE = Path(__file__).resolve().parent
@@ -92,7 +93,7 @@ def main() -> None:
         f"# Behavioural sanity check on our dataset ({args.data})\n"
         f"# Date: {datetime.now():%Y-%m-%d %H:%M}\n"
         f"# Model: {args.model}, float32, device: {device}\n"
-        f"# torch {torch.__version__}, transformers version below\n"
+        f"# torch {torch.__version__}, transformers {transformers.__version__}\n"
         f"# Items: {len(sentences)} (chance accuracy per question: 50%)\n"
     )
     lines = [header]
