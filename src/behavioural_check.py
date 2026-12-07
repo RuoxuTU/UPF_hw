@@ -1,24 +1,31 @@
-"""Behavioural sanity check on our stimuli, adapted for the BASE model.
+"""Behavioural check on the v2 stimuli (all 4 sentence types), base model.
 
-The starter script's chat template only makes sense for instruction-tuned
-models. For the base model we use a pseudo-likelihood readout: given the
-sentence, we compare the mean conditional log-probability of the two
-continuations
-    "<agent> is the one who <verb> the other person."
-    "<patient> is the one who <verb> the other person."
-and predict the name of the more probable continuation. The two candidates
-have identical surface form except for the name, and pilot testing showed
-this readout at 40/40 on the first 20 groups, whereas open-ended
-("Answer:") and two-option ("Answer: X or Y.") next-token readouts suffer
-from response biases toward individual names in this base model.
+Pseudo-likelihood readout, matched to the construction to avoid a
+surface-salience confound: continuations whose subject matches the
+sentence's surface subject/focused entity are favoured by the base model
+regardless of role, so the readout must differ per construction.
 
-We run the active sentences of our quadruples (A1 vs A2 role-reversed
-minimal pairs; 240 checks = 120 groups x 2). A minimal pair passes only if
-BOTH sentences get the correct answer.
+  AS / CS (agent is the surface subject / focused entity):
+      compare "<agent> is the one who <verb> the other person."
+      vs     "<patient> is the one who <verb> the other person."
+  PS / CO (patient is the surface subject / focused entity):
+      compare the two active paraphrases "<agent> <verb> <patient>."
+      vs     "<patient> <verb> <agent>."
+
+Both readouts compare candidates that differ only in role assignment, and
+full-continuation scoring handles multi-token names without special-casing.
+
+Pilot evidence (10 sets, 20 checks per type): AS 100%, CS 95%, PS 100%,
+CO 95%. The naive uniform agent-question fails on PS (40%) / CO (50%);
+the active paraphrase is inverted on AS/CS by an anti-repetition prior
+(5%/0%) and is therefore only used where it is valid.
+
+A minimal pair (set x type) passes only if BOTH role assignments (R1, R2)
+are answered correctly. 400 checks = 50 sets x 4 types x 2 roles.
 
 Usage:
-    python src/behavioural_check.py               # full run (240 items)
-    python src/behavioural_check.py --limit 20    # pilot
+    python src/behavioural_check.py               # full run (400 items)
+    python src/behavioural_check.py --limit 10    # pilot (10 sets)
 """
 
 import argparse
@@ -52,7 +59,7 @@ def main():
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--device", default=None)
     ap.add_argument("--limit", type=int, default=None,
-                    help="run only the first N groups (pilot)")
+                    help="run only the first N sets (pilot)")
     args = ap.parse_args()
 
     device = pick_device(args.device)
@@ -61,13 +68,14 @@ def main():
 
     with open(args.data, encoding="utf-8") as f:
         data = json.load(f)
-    groups = data["groups"][: args.limit] if args.limit else data["groups"]
+    sets = data["sets"][: args.limit] if args.limit else data["sets"]
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32).eval().to(device)
 
     def cond_logp_mean(context, continuation):
-        """Mean conditional log-prob of the continuation tokens given context."""
+        """Mean conditional log-prob of the continuation tokens given
+        context. Works for multi-token names (scores every token)."""
         full = context + continuation
         ids = tokenizer(full, return_tensors="pt", add_special_tokens=False)["input_ids"][0]
         cids = tokenizer(context, return_tensors="pt", add_special_tokens=False)["input_ids"][0]
@@ -79,56 +87,70 @@ def main():
             total += torch.log_softmax(out[t - 1], dim=-1)[ids[t]].item()
         return total / (len(ids) - n)
 
-    def predict(sentence, verb, agent, patient):
-        ctx = sentence + " "
-        lp_agent = cond_logp_mean(ctx, f"{agent} is the one who {verb} the other person.")
-        lp_patient = cond_logp_mean(ctx, f"{patient} is the one who {verb} the other person.")
+    def predict(sent, verb):
+        ctx = sent["text"] + " "
+        agent, patient = sent["agent"], sent["patient"]
+        if sent["type"] in ("AS", "CS"):
+            # agent-question: agent is the surface-salient entity
+            lp_agent = cond_logp_mean(ctx, f"{agent} is the one who {verb} the other person.")
+            lp_patient = cond_logp_mean(ctx, f"{patient} is the one who {verb} the other person.")
+        else:
+            # PS / CO: active paraphrases (patient is surface-salient, so the
+            # agent-question statement is confounded; paraphrase has no
+            # verbatim repetition of the context)
+            lp_agent = cond_logp_mean(ctx, f"{agent} {verb} {patient}.")
+            lp_patient = cond_logp_mean(ctx, f"{patient} {verb} {agent}.")
         return (agent if lp_agent >= lp_patient else patient), lp_agent - lp_patient
 
     header = (
-        f"# Behavioural check on our stimuli (base model, pseudo-likelihood readout)\n"
+        f"# Behavioural check, all 4 sentence types (base model, construction-matched pseudo-likelihood)\n"
         f"# Date: {datetime.now():%Y-%m-%d %H:%M}\n"
         f"# Model: {args.model}, float32, device: {device}\n"
         f"# torch {torch.__version__}, transformers {transformers.__version__}\n"
-        f"# Items: {len(groups) * 2} active role-reversed checks "
-        f"(chance per question: 50%)\n"
+        f"# Items: {len(sets) * 8} (50 sets x 4 types x 2 roles; chance per question: 50%)\n"
     )
     lines = [header]
     print(header, end="", flush=True)
 
     t0 = datetime.now()
-    results, pair_pass, per_verb = [], 0, {}
-    for g in groups:
-        verb, participle = g["verb"], g["participle"]
-        x, y = g["names"]
-        group_correct = []
-        for kind in ("A1", "A2"):
-            s = next(s for s in g["sentences"] if s["kind"] == kind)
-            question = f"Who {verb} the other person?"
-            pred, logp_diff = predict(s["text"], verb, s["agent"], s["patient"])
-            ok = pred == s["agent"]
-            results.append(ok)
-            group_correct.append(ok)
-            per_verb.setdefault(verb, [0, 0])
-            per_verb[verb][1] += 1
-            per_verb[verb][0] += int(ok)
-            mark = "OK" if ok else "FAIL"
-            line = (f"{mark:4} {s['text']:34} {question:30} "
-                    f"expected={s['agent']:5} predicted={pred} logp_diff={logp_diff:.3f}\n")
-            lines.append(line)
-            print(line.rstrip(), flush=True)
-        if all(group_correct):
-            pair_pass += 1
+    results = []
+    pair_pass = 0
+    per_type = {t: [0, 0] for t in data["metadata"]["sentence_types"]}
+    per_verb = {}
+
+    for s in sets:
+        verb = s["verb"]
+        for stype in data["metadata"]["sentence_types"]:
+            pair_correct = []
+            for role in ("R1", "R2"):
+                sent = next(x for x in s["sentences"]
+                            if x["type"] == stype and x["role"] == role)
+                question = f"Who {verb} the other person?"
+                pred, logp_diff = predict(sent, verb)
+                ok = pred == sent["agent"]
+                results.append(ok)
+                pair_correct.append(ok)
+                per_type[stype][1] += 1
+                per_type[stype][0] += int(ok)
+                per_verb.setdefault(verb, [0, 0])
+                per_verb[verb][1] += 1
+                per_verb[verb][0] += int(ok)
+                mark = "OK" if ok else "FAIL"
+                line = (f"{mark:4} [{stype} {role}] {sent['text']:42} {question:30} "
+                        f"expected={sent['agent']:6} predicted={pred:6} logp_diff={logp_diff:.3f}\n")
+                lines.append(line)
+                print(line.rstrip(), flush=True)
+            if all(pair_correct):
+                pair_pass += 1
 
     summary = [
         "\nSUMMARY (chance accuracy per question: 50%)",
         f"accuracy: {sum(results)}/{len(results)} = {sum(results)/len(results):.1%}",
-        f"minimal pairs with both answers correct: {pair_pass}/{len(groups)}",
-        "per-verb accuracy:",
+        f"minimal pairs with both roles correct: {pair_pass}/{len(sets) * 4}",
+        "per-type accuracy:",
     ]
-    for v in data["metadata"]["verbs"]:
-        c, t = per_verb.get(v, (0, 0))
-        summary.append(f"  {v:12} {c}/{t} = {c / t:.1%}" if t else f"  {v:12} -")
+    for t, (c, n) in per_type.items():
+        summary.append(f"  {t:4} {c}/{n} = {c / n:.1%}")
     summary.append(f"wall time: {datetime.now() - t0}")
     for line in summary:
         print(line, flush=True)

@@ -1,29 +1,23 @@
-"""Generate active/passive quadruple stimuli (Denning-style, adapted).
+"""Generate the 4-type x 2-role stimulus sets (design v2, see
+report/experiment_design.md).
 
-Design (see report/experiment_design.md):
-- 5 name pairs x 24 reversible action/psych verbs = 120 groups, 480 sentences.
-- Each group has 4 sentences forming the quadruple:
-    A1: "Note: X V Y."            (agent X)
-    P1: "Note: Y is V-ed by X."   (agent X - same roles as A1)
-    A2: "Note: Y V X."            (agent Y)
-    P2: "Note: X is V-ed by Y."   (agent Y - same roles as A2)
-- "Note: " prefix absorbs the attention sink in unidirectional models.
-- Role pairs for probing (one active + one passive each, so a probe cannot
-  cheat on active/passive markers):
-    same-role   (label 1): (A1, P1), (A2, P2)
-    swapped-role(label 0): (A1, P2), (P1, A2)
-- Cross-validation: 25 corner-block folds (5 name-pair blocks x 5 verb
-  blocks); each fold tests groups whose name pair AND verb block were both
-  unseen in training.
+50 sets; each set = one verb + one pair of names (content words never
+overlap across sets). Each set has 4 sentence types x 2 role assignments
+(R1: A->B, R2: B->A) = 8 sentences, all with the attention-sink prefix
+"Note: " and a final period:
 
-Tokenization notes (verified 2026-12-07 against Qwen/Qwen2.5-1.5B):
-- All names are single tokens in sentence context.
-- All passive participles below are single tokens in context ("imitated"
-  and "insulted" split and were replaced by "advised").
-- Sentence lengths: active 6 tokens, passive 8 tokens; analyses use the
-  final token, so this does not matter.
+    AS  active simple:        Note: {agent} {verb} {patient}.
+    CS  subject cleft:        Note: It is {agent} who {verb} {patient}.
+    PS  passive simple:       Note: {patient} is {participle} by {agent}.
+    CO  object cleft:         Note: It is {patient} who {agent} {verb}.
 
-Deterministic (no sampling); SEED recorded for completeness.
+Names may be MULTI-TOKEN (single-token names are not required for the
+probe, whose target is role-consistency labels, not name identity; the
+behavioural check scores full continuations, so it handles multi-token
+names too).
+
+Total: 50 sets x 8 = 400 sentences. Deterministic (SEED=0).
+
 Usage:  python src/generate_stimuli.py
 """
 
@@ -32,94 +26,109 @@ from datetime import date
 from pathlib import Path
 
 SEED = 0
-MODEL = "Qwen/Qwen2.5-1.5B"  # base model (no instruction tuning / RLHF)
+MODEL = "Qwen/Qwen2.5-1.5B"
 PREFIX = "Note: "
+N_SETS = 50
 
-NAME_PAIRS = [
-    ("Alice", "Bob"),
-    ("Emma", "David"),
-    ("Sarah", "Liam"),
-    ("Anna", "Tom"),
-    ("Mary", "John"),
+# 50 reversible action/psych verbs -> past participle (passive form)
+VERBS = [
+    ("likes", "liked"), ("hates", "hated"), ("admires", "admired"),
+    ("praises", "praised"), ("blames", "blamed"), ("helps", "helped"),
+    ("sees", "seen"), ("meets", "met"), ("trusts", "trusted"),
+    ("calls", "called"), ("greets", "greeted"), ("watches", "watched"),
+    ("follows", "followed"), ("remembers", "remembered"),
+    ("teaches", "taught"), ("warns", "warned"), ("thanks", "thanked"),
+    ("visits", "visited"), ("joins", "joined"), ("notices", "noticed"),
+    ("fears", "feared"), ("respects", "respected"), ("advises", "advised"),
+    ("recognizes", "recognized"), ("supports", "supported"),
+    ("questions", "questioned"), ("judges", "judged"), ("ignores", "ignored"),
+    ("encourages", "encouraged"), ("mocks", "mocked"),
+    ("challenges", "challenged"), ("confronts", "confronted"),
+    ("avoids", "avoided"), ("approaches", "approached"),
+    ("invites", "invited"), ("deceives", "deceived"), ("envies", "envied"),
+    ("consults", "consulted"), ("comforts", "comforted"), ("pushes", "pushed"),
+    ("pulls", "pulled"), ("hugs", "hugged"), ("kisses", "kissed"),
+    ("loves", "loved"), ("saves", "saved"), ("rescues", "rescued"),
+    ("protects", "protected"), ("chases", "chased"), ("finds", "found"),
+    ("defends", "defended"),
 ]
-# reversible action/psych verbs -> past participle (single tokens, verified)
-VERBS = {
-    "likes": "liked",
-    "hates": "hated",
-    "admires": "admired",
-    "praises": "praised",
-    "blames": "blamed",
-    "helps": "helped",
-    "sees": "seen",
-    "meets": "met",
-    "trusts": "trusted",
-    "calls": "called",
-    "greets": "greeted",
-    "watches": "watched",
-    "follows": "followed",
-    "remembers": "remembered",
-    "teaches": "taught",
-    "warns": "warned",
-    "thanks": "thanked",
-    "visits": "visited",
-    "joins": "joined",
-    "notices": "noticed",
-    "fears": "feared",
-    "respects": "respected",
-    "advises": "advised",
-    "recognizes": "recognized",
-}
+
+# 100 common English names (multi-token names allowed; all distinct,
+# roughly gender-balanced). Order is deterministic.
+NAMES = [
+    "Alice", "Bob", "Mary", "John", "Emma", "David", "Anna", "Tom",
+    "Sarah", "Liam", "Kate", "Paul", "Grace", "Henry", "Susan", "Peter",
+    "Jane", "Sam", "Mark", "Jack", "Rose", "Frank", "Laura", "James",
+    "Julia", "Mike", "Maria", "Carlos", "Lucy", "Oliver",
+    "Charlotte", "Noah", "Amelia", "Lucas", "Isabella", "Ethan",
+    "Sophia", "Mason", "Mia", "Logan", "Harper", "Daniel", "Evelyn",
+    "Jacob", "Abigail", "William", "Emily", "Benjamin", "Elizabeth",
+    "Alexander", "Chloe", "Michael", "Ella", "Matthew", "Scarlett",
+    "Joseph", "Victoria", "Samuel", "Lily", "Christopher", "Nora",
+    "Andrew", "Madison", "Joshua", "Hannah", "Nicholas", "Avery",
+    "Jonathan", "Zoey", "Ryan", "Addison", "Tyler", "Audrey",
+    "Brandon", "Sofia", "Kevin", "Claire", "Justin", "Brooklyn",
+    "Eric", "Katherine", "Adam", "Natalie", "Robert", "Eleanor",
+    "Patrick", "Stella", "Raymond", "Violet", "Steven", "Penelope",
+    "Timothy", "Aurora", "George", "Hazel", "Edward", "Leah",
+    "Anthony", "Delilah", "Willow",
+]
 
 OUT_PATH = Path(__file__).resolve().parents[1] / "data" / "stimuli.json"
 
 
 def main() -> None:
-    groups = []
-    for pair_id, (x, y) in enumerate(NAME_PAIRS):
-        for verb, participle in VERBS.items():
-            group = {
-                "group_id": len(groups),
-                "pair_id": pair_id,
-                "names": [x, y],
-                "verb": verb,
-                "participle": participle,
-                "sentences": [
-                    {"kind": "A1", "text": f"{PREFIX}{x} {verb} {y}.",
-                     "agent": x, "patient": y},
-                    {"kind": "P1", "text": f"{PREFIX}{y} is {participle} by {x}.",
-                     "agent": x, "patient": y},
-                    {"kind": "A2", "text": f"{PREFIX}{y} {verb} {x}.",
-                     "agent": y, "patient": x},
-                    {"kind": "P2", "text": f"{PREFIX}{x} is {participle} by {y}.",
-                     "agent": y, "patient": x},
-                ],
-            }
-            groups.append(group)
+    assert len(VERBS) == N_SETS, f"need {N_SETS} verbs, have {len(VERBS)}"
+    assert len(NAMES) == 2 * N_SETS, f"need {2 * N_SETS} names, have {len(NAMES)}"
+    assert len(set(NAMES)) == len(NAMES), "duplicate names"
+
+    sets = []
+    for set_id in range(N_SETS):
+        verb, participle = VERBS[set_id]
+        a, b = NAMES[2 * set_id], NAMES[2 * set_id + 1]
+        sentences = []
+        for role, (agent, patient) in [("R1", (a, b)), ("R2", (b, a))]:
+            sentences += [
+                {"type": "AS", "role": role,
+                 "text": f"{PREFIX}{agent} {verb} {patient}.",
+                 "agent": agent, "patient": patient},
+                {"type": "CS", "role": role,
+                 "text": f"{PREFIX}It is {agent} who {verb} {patient}.",
+                 "agent": agent, "patient": patient},
+                {"type": "PS", "role": role,
+                 "text": f"{PREFIX}{patient} is {participle} by {agent}.",
+                 "agent": agent, "patient": patient},
+                {"type": "CO", "role": role,
+                 "text": f"{PREFIX}It is {patient} who {agent} {verb}.",
+                 "agent": agent, "patient": patient},
+            ]
+        sets.append({"set_id": set_id, "verb": verb, "participle": participle,
+                     "names": [a, b], "sentences": sentences})
 
     # --- self-checks --------------------------------------------------------
-    assert len(groups) == len(NAME_PAIRS) * len(VERBS) == 120
-    n_sentences = sum(len(g["sentences"]) for g in groups)
-    assert n_sentences == 480
-    all_names = [n for pair in NAME_PAIRS for n in pair]
-    for g in groups:
-        kinds = [s["kind"] for s in g["sentences"]]
-        assert kinds == ["A1", "P1", "A2", "P2"]
-        # roles: A1/P1 share roles; A2/P2 share roles; A1/P2 and P1/A2 swap
-        assert g["sentences"][0]["agent"] == g["sentences"][1]["agent"]
-        assert g["sentences"][2]["agent"] == g["sentences"][3]["agent"]
-        assert g["sentences"][0]["agent"] != g["sentences"][3]["agent"]
-    # each name: agent in 24 verbs x 2 orders... A1+... -> per name per verb:
-    # as agent once in A1 (when first) + once in P2; per verb per name 2x agent
-    for name in all_names:
-        for verb in VERBS:
-            agent_count = sum(
-                1 for g in groups if g["verb"] == verb
-                for s in g["sentences"] if s["agent"] == name
-            )
-            assert agent_count == 2, (name, verb, agent_count)
-    # no duplicate sentences
-    texts = [s["text"] for g in groups for s in g["sentences"]]
-    assert len(set(texts)) == len(texts)
+    assert len(sets) == N_SETS
+    assert all(len(s["sentences"]) == 8 for s in sets)
+    assert sum(len(s["sentences"]) for s in sets) == 400
+    # content words never overlap across sets (verbs and names all distinct)
+    all_verbs = [s["verb"] for s in sets]
+    all_names = [n for s in sets for n in s["names"]]
+    assert len(set(all_verbs)) == N_SETS
+    assert len(set(all_names)) == 2 * N_SETS
+    # roles consistent per sentence
+    for s in sets:
+        for sent in s["sentences"]:
+            if sent["role"] == "R1":
+                assert sent["agent"] == s["names"][0]
+                assert sent["patient"] == s["names"][1]
+            else:
+                assert sent["agent"] == s["names"][1]
+                assert sent["patient"] == s["names"][0]
+    # every sentence has the prefix and ends with a period
+    for s in sets:
+        for sent in s["sentences"]:
+            assert sent["text"].startswith(PREFIX) and sent["text"].endswith(".")
+    texts = [t["text"] for s in sets for t in s["sentences"]]
+    assert len(set(texts)) == len(texts), "duplicate sentences"
 
     dataset = {
         "metadata": {
@@ -127,18 +136,17 @@ def main() -> None:
             "seed": SEED,
             "model": MODEL,
             "prefix": PREFIX,
-            "name_pairs": [list(p) for p in NAME_PAIRS],
-            "verbs": list(VERBS.keys()),
-            "n_groups": len(groups),
-            "n_sentences": n_sentences,
+            "n_sets": N_SETS,
+            "n_sentences": sum(len(s["sentences"]) for s in sets),
+            "sentence_types": ["AS", "CS", "PS", "CO"],
             "note": (
-                "Active/passive quadruples; attention-sink prefix 'Note: '; "
-                "all names and passive participles are single tokens in "
-                "context (verified 2026-12-07). Positive role pairs: "
-                "(A1,P1),(A2,P2); negative: (A1,P2),(P1,A2)."
+                "4 sentence types x 2 role assignments per set; content "
+                "words (verbs, names) never overlap across sets; names may "
+                "be multi-token; probe target is role-consistency of pairs, "
+                "not name identity."
             ),
         },
-        "groups": groups,
+        "sets": sets,
     }
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -146,9 +154,9 @@ def main() -> None:
         json.dump(dataset, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-    print(f"Wrote {len(groups)} groups / {n_sentences} sentences to {OUT_PATH}")
-    print(f"  name pairs ({len(NAME_PAIRS)}): {NAME_PAIRS}")
-    print(f"  verbs ({len(VERBS)}): {len(VERBS)}")
+    print(f"Wrote {N_SETS} sets / {len(texts)} sentences to {OUT_PATH}")
+    print(f"  verbs: {N_SETS} unique | names: {2 * N_SETS} unique "
+          f"(multi-token allowed) | types: AS CS PS CO")
     print("  self-checks: PASS")
 
 

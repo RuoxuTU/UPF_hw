@@ -1,8 +1,8 @@
 """Extract sentence-final representations: residual stream + attention head outputs.
 
-For each of the 480 stimulus sentences we run a forward pass on the BARE
-sentence (no chat template; Qwen2.5 has no BOS token) and record, at the
-last token (the period):
+For each of the 400 stimulus sentences (50 sets x 4 types x 2 roles) we run
+a forward pass on the BARE sentence (no chat template; Qwen2.5 has no BOS
+token) and record, at the last token (the period):
   - the residual-stream hidden state of all 28 layers (1536-d);
   - each attention head's output, captured as the input to the layer's
     o_proj projection reshaped to [12 heads, 128-d] per layer.
@@ -58,7 +58,12 @@ def main():
 
     with open(args.data, encoding="utf-8") as f:
         data = json.load(f)
-    sentence_items = [s for g in data["groups"] for s in g["sentences"]]
+    sentence_items = []
+    for st in data["sets"]:
+        for s in st["sentences"]:
+            s = dict(s)
+            s["set_id"] = st["set_id"]
+            sentence_items.append(s)
     if args.limit:
         sentence_items = sentence_items[: args.limit]
     texts = [s["text"] for s in sentence_items]
@@ -115,7 +120,9 @@ def main():
         args.out,
         resid=resid, head=head,
         sentence_texts=np.asarray([s["text"] for s in sentence_items]),
-        sentence_kinds=np.asarray([s["kind"] for s in sentence_items]),
+        sentence_types=np.asarray([s["type"] for s in sentence_items]),
+        sentence_roles=np.asarray([s["role"] for s in sentence_items]),
+        set_ids=np.asarray([s["set_id"] for s in sentence_items]),
         agents=np.asarray([s["agent"] for s in sentence_items]),
         patients=np.asarray([s["patient"] for s in sentence_items]),
         model=args.model, device=device, n_layers=n_layers,
