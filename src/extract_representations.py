@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DEFAULT_DATA = ROOT / "data" / "stimuli.json"
 DEFAULT_OUT = ROOT / "data" / "representations.npz"
-MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
+MODEL = "Qwen/Qwen2.5-1.5B"
 
 
 def pick_device(arg):
@@ -58,10 +58,11 @@ def main():
 
     with open(args.data, encoding="utf-8") as f:
         data = json.load(f)
-    sentences = [s for g in data["groups"] for s in g["sentences"]]
+    sentence_items = [s for g in data["groups"] for s in g["sentences"]]
     if args.limit:
-        sentences = sentences[: args.limit]
-    n = len(sentences)
+        sentence_items = sentence_items[: args.limit]
+    texts = [s["text"] for s in sentence_items]
+    n = len(texts)
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32).eval().to(device)
@@ -73,7 +74,7 @@ def main():
     oproj_inputs = {}
 
     def make_hook(layer_idx):
-        def hook(module, args, output):
+        def hook(module, args):
             oproj_inputs[layer_idx] = args[0].detach()
         return hook
 
@@ -88,7 +89,7 @@ def main():
     try:
         with torch.inference_mode():
             for i in range(0, n, args.batch_size):
-                batch = sentences[i : i + args.batch_size]
+                batch = texts[i : i + args.batch_size]
                 enc = tokenizer(batch, return_tensors="pt", padding=True,
                                 add_special_tokens=False)
                 mask = enc["attention_mask"]
@@ -112,10 +113,10 @@ def main():
     np.savez(
         args.out,
         resid=resid, head=head,
-        sentence_texts=np.asarray([s["text"] for s in sentences]),
-        sentence_kinds=np.asarray([s["kind"] for s in sentences]),
-        agents=np.asarray([s["agent"] for s in sentences]),
-        patients=np.asarray([s["patient"] for s in sentences]),
+        sentence_texts=np.asarray([s["text"] for s in sentence_items]),
+        sentence_kinds=np.asarray([s["kind"] for s in sentence_items]),
+        agents=np.asarray([s["agent"] for s in sentence_items]),
+        patients=np.asarray([s["patient"] for s in sentence_items]),
         model=args.model, device=device, n_layers=n_layers,
         n_heads=n_heads, head_dim=head_dim,
         created=datetime.now().isoformat(timespec="seconds"),

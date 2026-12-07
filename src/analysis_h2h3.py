@@ -136,16 +136,20 @@ def main():
     zres = (resid - statsf["residual_mean"][None]) / statsf["residual_sd"][None]
     zhead = (head - statsf["head_mean"][None]) / statsf["head_sd"][None]
 
-    # pair samples: (i, j, label) per group
+    # pair samples: (i, j, label) per group (skip groups absent from a
+    # partial extraction, e.g. pilots)
     idx = {t: i for i, t in enumerate(texts)}
     pairs = []  # (i, j, label, group_id)
     for g in data["groups"]:
-        m = {s["kind"]: idx[s["text"]] for s in g["sentences"]}
+        try:
+            m = {s["kind"]: idx[s["text"]] for s in g["sentences"]}
+        except KeyError:
+            continue
         pairs.append((m["A1"], m["P1"], 1, g["group_id"]))
         pairs.append((m["A2"], m["P2"], 1, g["group_id"]))
         pairs.append((m["A1"], m["P2"], 0, g["group_id"]))
         pairs.append((m["P1"], m["A2"], 0, g["group_id"]))
-    pairs = np.array(pairs)  # [480, 4]
+    pairs = np.array(pairs)  # [n_pairs, 4]
     y = pairs[:, 2].astype(int)
     n_pairs = len(pairs)
 

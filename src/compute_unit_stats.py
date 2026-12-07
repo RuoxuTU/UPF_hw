@@ -32,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DEFAULT_CORPUS = ROOT / "denning_code" / "t4raz-osfstorage-archive" / "Data" / "coca_test_from_r.csv"
 DEFAULT_OUT = ROOT / "data" / "unit_stats.npz"
-MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
+MODEL = "Qwen/Qwen2.5-1.5B"
 SEED = 0
 N_SENTENCES = 5000
 MAX_TOKENS = 512
@@ -88,7 +88,7 @@ def main():
     oproj_inputs = {}
 
     def make_hook(layer_idx):
-        def hook(module, args, output):
+        def hook(module, args):
             oproj_inputs[layer_idx] = args[0].detach()  # [b, s, hidden]
         return hook
 
@@ -114,8 +114,9 @@ def main():
                     resid_sq[l] += (h ** 2 * w).sum(axis=(0, 1))
                     hp = oproj_inputs[l].float().cpu().numpy()  # [b, s, hidden]
                     hp = hp.reshape(hp.shape[0], hp.shape[1], n_heads, head_dim)
-                    head_sum[l] += (hp * w[:, :, None, None]).sum(axis=(0, 1))
-                    head_sq[l] += (hp ** 2 * w[:, :, None, None]).sum(axis=(0, 1))
+                    w4 = mask_np[:, :, None, None]  # [b, s, 1, 1]
+                    head_sum[l] += (hp * w4).sum(axis=(0, 1))
+                    head_sq[l] += (hp ** 2 * w4).sum(axis=(0, 1))
                 if (i // args.batch_size) % 25 == 0:
                     print(f"  [{datetime.now():%H:%M:%S}] {min(i + args.batch_size, len(sentences))}/{len(sentences)} sentences", flush=True)
     finally:

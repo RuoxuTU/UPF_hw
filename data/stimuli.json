@@ -2,7 +2,7 @@
   "metadata": {
     "created": "2026-12-07",
     "seed": 0,
-    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "model": "Qwen/Qwen2.5-1.5B",
     "prefix": "Note: ",
     "name_pairs": [
       [

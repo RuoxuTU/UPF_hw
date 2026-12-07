@@ -77,13 +77,17 @@ def main():
     n_layers = resid.shape[1]
     mean_, sd_ = statsf["residual_mean"], statsf["residual_sd"]
 
-    # map group -> sentence indices per kind
-    idx = {}
+    # map group -> sentence indices per kind (skip groups absent from a
+    # partial extraction, e.g. pilots)
+    idx, group_ids = {}, []
     for g in data["groups"]:
-        idx[g["group_id"]] = {
-            s["kind"]: list(texts).index(s["text"]) for s in g["sentences"]
-        }
-    n_groups = len(data["groups"])
+        try:
+            m = {s["kind"]: list(texts).index(s["text"]) for s in g["sentences"]}
+        except ValueError:
+            continue
+        idx[g["group_id"]] = m
+        group_ids.append(g["group_id"])
+    n_groups = len(group_ids)
 
     # z-score with corpus stats
     z = (resid - mean_[None]) / sd_[None]  # [480, 28, 1536]
@@ -91,13 +95,13 @@ def main():
     # per group per layer: three cosines -> Fisher z
     keys = ["A1A2", "A1P1", "A1P2"]
     sim = {k: np.empty((n_groups, n_layers)) for k in keys}
-    for g in data["groups"]:
-        m = idx[g["group_id"]]
+    for row, gid in enumerate(group_ids):
+        m = idx[gid]
         a1 = m["A1"]
         for l in range(n_layers):
-            sim["A1A2"][g["group_id"], l] = cosine(z[a1, l], z[m["A2"], l])
-            sim["A1P1"][g["group_id"], l] = cosine(z[a1, l], z[m["P1"], l])
-            sim["A1P2"][g["group_id"], l] = cosine(z[a1, l], z[m["P2"], l])
+            sim["A1A2"][row, l] = cosine(z[a1, l], z[m["A2"], l])
+            sim["A1P1"][row, l] = cosine(z[a1, l], z[m["P1"], l])
+            sim["A1P2"][row, l] = cosine(z[a1, l], z[m["P2"], l])
     for k in keys:
         sim[k] = np.arctanh(np.clip(sim[k], -1 + 1e-9, 1 - 1e-9))
 

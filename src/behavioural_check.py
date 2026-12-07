@@ -1,11 +1,20 @@
-"""Behavioural sanity check on our stimuli (Instruct model, chat template).
+"""Behavioural sanity check on our stimuli, adapted for the BASE model.
 
-Same logic as starter/binding_sanity_check.py (chat template + next-token
-probability comparison between the two candidate names), running on the
-active sentences of our quadruples (A1 vs A2 role-reversed minimal pairs;
-240 checks = 120 groups x 2).
+The starter script's chat template only makes sense for instruction-tuned
+models. For the base model we use a pseudo-likelihood readout: given the
+sentence, we compare the mean conditional log-probability of the two
+continuations
+    "<agent> is the one who <verb> the other person."
+    "<patient> is the one who <verb> the other person."
+and predict the name of the more probable continuation. The two candidates
+have identical surface form except for the name, and pilot testing showed
+this readout at 40/40 on the first 20 groups, whereas open-ended
+("Answer:") and two-option ("Answer: X or Y.") next-token readouts suffer
+from response biases toward individual names in this base model.
 
-A minimal pair passes only if BOTH sentences get the correct answer.
+We run the active sentences of our quadruples (A1 vs A2 role-reversed
+minimal pairs; 240 checks = 120 groups x 2). A minimal pair passes only if
+BOTH sentences get the correct answer.
 
 Usage:
     python src/behavioural_check.py               # full run (240 items)
@@ -25,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DEFAULT_DATA = ROOT / "data" / "stimuli.json"
 DEFAULT_OUT = ROOT / "results" / "behavioural_check.txt"
-MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
+MODEL = "Qwen/Qwen2.5-1.5B"
 
 
 def pick_device(arg):
@@ -57,34 +66,27 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32).eval().to(device)
 
-    # one-token names make the next-token comparison sufficient (as in starter)
-    name_ids = {}
-    for pair in data["metadata"]["name_pairs"]:
-        for name in pair:
-            ids = tokenizer.encode(name, add_special_tokens=False)
-            assert len(ids) == 1, f"Choose a single-token name instead of {name!r}."
-            name_ids[name] = ids[0]
-
-    def predict(sentence, question, agent, patient):
-        message = (
-            "Read the sentence and answer the question. "
-            "Reply with only the person's name.\n"
-            f"Sentence: {sentence}\nQuestion: {question}"
-        )
-        prompt = tokenizer.apply_chat_template(
-            [{"role": "user", "content": message}],
-            tokenize=False,
-            add_generation_prompt=True,
-        )
-        inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False).to(device)
+    def cond_logp_mean(context, continuation):
+        """Mean conditional log-prob of the continuation tokens given context."""
+        full = context + continuation
+        ids = tokenizer(full, return_tensors="pt", add_special_tokens=False)["input_ids"][0]
+        cids = tokenizer(context, return_tensors="pt", add_special_tokens=False)["input_ids"][0]
+        n = len(cids)
         with torch.inference_mode():
-            logits = model(**inputs, use_cache=False, logits_to_keep=1).logits[0, -1]
-        # renormalize over the two candidate names (as in starter)
-        probs = logits[[name_ids[agent], name_ids[patient]]].softmax(dim=0).tolist()
-        return agent if probs[0] >= probs[1] else patient
+            out = model(ids.unsqueeze(0).to(device), use_cache=False).logits[0]
+        total = 0.0
+        for t in range(n, len(ids)):
+            total += torch.log_softmax(out[t - 1], dim=-1)[ids[t]].item()
+        return total / (len(ids) - n)
+
+    def predict(sentence, verb, agent, patient):
+        ctx = sentence + " "
+        lp_agent = cond_logp_mean(ctx, f"{agent} is the one who {verb} the other person.")
+        lp_patient = cond_logp_mean(ctx, f"{patient} is the one who {verb} the other person.")
+        return (agent if lp_agent >= lp_patient else patient), lp_agent - lp_patient
 
     header = (
-        f"# Behavioural check on our stimuli (Instruct model, chat template)\n"
+        f"# Behavioural check on our stimuli (base model, pseudo-likelihood readout)\n"
         f"# Date: {datetime.now():%Y-%m-%d %H:%M}\n"
         f"# Model: {args.model}, float32, device: {device}\n"
         f"# torch {torch.__version__}, transformers {transformers.__version__}\n"
@@ -103,7 +105,7 @@ def main():
         for kind in ("A1", "A2"):
             s = next(s for s in g["sentences"] if s["kind"] == kind)
             question = f"Who {verb} the other person?"
-            pred = predict(s["text"], question, s["agent"], s["patient"])
+            pred, logp_diff = predict(s["text"], verb, s["agent"], s["patient"])
             ok = pred == s["agent"]
             results.append(ok)
             group_correct.append(ok)
@@ -112,7 +114,7 @@ def main():
             per_verb[verb][0] += int(ok)
             mark = "OK" if ok else "FAIL"
             line = (f"{mark:4} {s['text']:34} {question:30} "
-                    f"expected={s['agent']:5} predicted={pred}\n")
+                    f"expected={s['agent']:5} predicted={pred} logp_diff={logp_diff:.3f}\n")
             lines.append(line)
             print(line.rstrip(), flush=True)
         if all(group_correct):

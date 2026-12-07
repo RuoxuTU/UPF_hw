@@ -32,7 +32,7 @@ from datetime import date
 from pathlib import Path
 
 SEED = 0
-MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
+MODEL = "Qwen/Qwen2.5-1.5B"  # base model (no instruction tuning / RLHF)
 PREFIX = "Note: "
 
 NAME_PAIRS = [
