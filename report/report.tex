@@ -63,9 +63,7 @@ CO object cleft & \texttt{Note: It is Bob who Alice likes.}\\
 Names (100 distinct, roughly gender-balanced; multi-token allowed) and
 verbs (50 reversible action/psych verbs) were chosen so no content word
 is shared between sets, which is what makes the vocabulary hold-out
-meaningful. In passives and object clefts the surface-subject/focused
-entity is the \emph{patient}, which turns out to matter for both the
-behavioural readout (\S3) and the probing features (\S4).
+meaningful.
 
 \textbf{Pairs.} Within each set, the 8 sentences form 24 pairs ($\binom{4}{2}$
 type combinations $\times$ 4 role pairings), 1{,}200 pairs in total,
@@ -134,7 +132,7 @@ $C$) on the residual stream.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{../results/figures/h2_residual.png}
+  \includegraphics[width=0.85\textwidth]{../results/figures/h2_residual.png}
   \caption{Residual-stream role-pair decoding by layer (mean over 20 joint
   OOD folds). Signed differences decode roles from layer 1 on and peak at
   layers 13--15 (71.1\%, $p_{\mathrm{bonf}}<10^{-8}$); absolute differences
@@ -145,30 +143,28 @@ $C$) on the residual stream.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{../results/figures/h2_heads.png}
-  \caption{Head-output decoding (signed differences), 12 heads $\times$ 28
-  layers. 57/336 heads are individually significant after Bonferroni; the
-  best head is layer 16 head 2 (68.0\%, $p_{\mathrm{bonf}}=1.5{\times}10^{-7}$).}
-  \label{fig:heads}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{../results/figures/h3_head_vs_residual.png}
-  \caption{Best head vs.\ same-layer residual stream per layer. Early on
-  heads $\geq$ residual (significantly at layers 2, 4--6); from layer 8 the
+  \begin{minipage}{0.48\textwidth}
+    \includegraphics[width=\textwidth]{../results/figures/h2_heads.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \includegraphics[width=\textwidth]{../results/figures/h3_head_vs_residual.png}
+  \end{minipage}
+  \caption{Left: head-output decoding (signed differences), 12 heads
+  $\times$ 28 layers; 57/336 heads significant after Bonferroni, best head
+  layer 16 head 2 (68.0\%, $p_{\mathrm{bonf}}=1.5{\times}10^{-7}$). Right:
+  best head vs.\ same-layer residual per layer; early heads
+  $\geq$ residual (significantly at layers 2, 4--6), from layer 8 the
   residual integrates the signal and exceeds any single head.}
-  \label{fig:h3}
+  \label{fig:heads}
 \end{figure}
 
 \textbf{P1 (heads decode above chance under joint OOD): confirmed.}
 57 of 336 heads are individually significant after Bonferroni (109 above
 55\%); the best head reaches 68.0\% ($p_{\mathrm{bonf}}=1.5\times10^{-7}$)
 on pairs whose names, verbs, and one of the two sentence types were never
-seen in training. The sentence-final head outputs of a unidirectional
-model---the vectors the heads actually write, not their attention
-weights---linearly encode thematic-role consistency, extending Denning et
-al.'s BERT finding to causal attention and to output-vector content.
+seen in training. Sentence-final head outputs---the vectors heads actually
+write, not their attention weights---linearly encode role consistency in a
+unidirectional model, extending Denning et al.'s BERT finding.
 
 \textbf{The residual stream also decodes roles.} Signed-difference probes
 on the full residual are at chance at layer 0 (49.0\%), rise from layer 1,
@@ -182,10 +178,9 @@ found in their models' hidden units.
 In early layers (2, 4--6) the best head decodes significantly better than
 the same-layer residual ($p<0.05$, Wilcoxon over folds); from layer 8 on,
 the residual---which aggregates all heads and the MLP outputs---exceeds
-any single head (Figure~\ref{fig:h3}). The pattern is better described as
-``heads extract, residual integrates'' than as global dilution: what the
-heads write is retained in the residual, which reaches its own peak where
-the best heads live (layers 13--16).
+any single head. The pattern is ``heads extract, residual integrates''
+rather than global dilution: what heads write is retained, and the
+residual peaks where the best heads live (layers 13--16).
 
 \textbf{Direction, not magnitude.} Absolute-difference features are at
 chance \emph{everywhere} (heads 42.5--53.9\%; residual peak 51.0\%). The
