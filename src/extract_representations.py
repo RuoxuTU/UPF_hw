@@ -97,7 +97,8 @@ def main():
                 out = model(enc["input_ids"].to(device), attention_mask=mask.to(device),
                             output_hidden_states=True, use_cache=False)
                 for l in range(n_layers):
-                    hl = out.hidden_states[l].float().cpu().numpy()  # [b, s, hidden]
+                    # hidden_states[0] is the embedding output; index l+1 is layer l
+                    hl = out.hidden_states[l + 1].float().cpu().numpy()  # [b, s, hidden]
                     resid[i : i + len(batch), l] = hl[np.arange(len(batch)), last_idx.numpy()]
                     hp = oproj_inputs[l].float().cpu().numpy()  # [b, s, hidden]
                     hp = hp.reshape(len(batch), -1, n_heads, head_dim)

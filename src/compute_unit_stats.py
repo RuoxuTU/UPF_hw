@@ -108,7 +108,8 @@ def main():
                 mask_np = mask.numpy().astype(np.float64)  # [b, s]
                 n_tokens += int(mask_np.sum())
                 for l in range(n_layers):
-                    h = out.hidden_states[l].float().cpu().numpy()  # [b, s, hidden]
+                    # hidden_states[0] is the embedding output; index l+1 is layer l
+                    h = out.hidden_states[l + 1].float().cpu().numpy()  # [b, s, hidden]
                     w = mask_np[:, :, None]
                     resid_sum[l] += (h * w).sum(axis=(0, 1))
                     resid_sq[l] += (h ** 2 * w).sum(axis=(0, 1))

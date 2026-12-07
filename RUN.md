@@ -8,11 +8,14 @@ All scripts auto-detect the device (CUDA if available) and accept
 # 0. dataset (deterministic; committed at data/stimuli.json, regenerate anytime)
 python src/generate_stimuli.py
 
-# 1. unit normalization stats on the COCA corpus (5000 sentences, default)
+# 1. unit normalization stats on the COCA corpus (5000 sentences, default;
+#    rogue-dimension control, Denning-style; batched, GPU-friendly,
+#    embedding output skipped, also collects attention-head stats)
 #    NOTE: recompute on the server; the local data/unit_stats.npz is a
 #    1000-sentence pilot version
-python src/compute_unit_stats.py --device cuda
-#    -> data/unit_stats.npz
+python src/representation_similarity_analysis/normalization_activation_getter.py --device cuda
+#    -> data/unit_stats.npz + Qwen-Qwen2.5-1.5B_unit_means/sds.tsv
+#    (src/compute_unit_stats.py is an equivalent earlier implementation)
 
 # 2. behavioural check (240 checks = 120 groups x 2 active sentences)
 python src/behavioural_check.py --device cuda
