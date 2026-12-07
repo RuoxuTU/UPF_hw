@@ -1,0 +1,4381 @@
+{
+  "metadata": {
+    "created": "2026-12-07",
+    "seed": 0,
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "prefix": "Note: ",
+    "name_pairs": [
+      [
+        "Alice",
+        "Bob"
+      ],
+      [
+        "Emma",
+        "David"
+      ],
+      [
+        "Sarah",
+        "Liam"
+      ],
+      [
+        "Anna",
+        "Tom"
+      ],
+      [
+        "Mary",
+        "John"
+      ]
+    ],
+    "verbs": [
+      "likes",
+      "hates",
+      "admires",
+      "praises",
+      "blames",
+      "helps",
+      "sees",
+      "meets",
+      "trusts",
+      "calls",
+      "greets",
+      "watches",
+      "follows",
+      "remembers",
+      "teaches",
+      "warns",
+      "thanks",
+      "visits",
+      "joins",
+      "notices",
+      "fears",
+      "respects",
+      "advises",
+      "recognizes"
+    ],
+    "n_groups": 120,
+    "n_sentences": 480,
+    "note": "Active/passive quadruples; attention-sink prefix 'Note: '; all names and passive participles are single tokens in context (verified 2026-12-07). Positive role pairs: (A1,P1),(A2,P2); negative: (A1,P2),(P1,A2)."
+  },
+  "groups": [
+    {
+      "group_id": 0,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "likes",
+      "participle": "liked",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice likes Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is liked by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob likes Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is liked by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 1,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "hates",
+      "participle": "hated",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice hates Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is hated by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob hates Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is hated by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 2,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "admires",
+      "participle": "admired",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice admires Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is admired by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob admires Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is admired by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 3,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "praises",
+      "participle": "praised",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice praises Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is praised by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob praises Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is praised by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 4,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "blames",
+      "participle": "blamed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice blames Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is blamed by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob blames Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is blamed by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 5,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "helps",
+      "participle": "helped",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice helps Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is helped by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob helps Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is helped by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 6,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "sees",
+      "participle": "seen",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice sees Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is seen by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob sees Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is seen by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 7,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "meets",
+      "participle": "met",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice meets Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is met by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob meets Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is met by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 8,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "trusts",
+      "participle": "trusted",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice trusts Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is trusted by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob trusts Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is trusted by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 9,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "calls",
+      "participle": "called",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice calls Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is called by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob calls Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is called by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 10,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "greets",
+      "participle": "greeted",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice greets Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is greeted by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob greets Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is greeted by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 11,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "watches",
+      "participle": "watched",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice watches Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is watched by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob watches Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is watched by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 12,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "follows",
+      "participle": "followed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice follows Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is followed by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob follows Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is followed by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 13,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "remembers",
+      "participle": "remembered",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice remembers Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is remembered by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob remembers Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is remembered by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 14,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "teaches",
+      "participle": "taught",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice teaches Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is taught by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob teaches Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is taught by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 15,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "warns",
+      "participle": "warned",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice warns Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is warned by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob warns Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is warned by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 16,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "thanks",
+      "participle": "thanked",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice thanks Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is thanked by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob thanks Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is thanked by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 17,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "visits",
+      "participle": "visited",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice visits Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is visited by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob visits Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is visited by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 18,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "joins",
+      "participle": "joined",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice joins Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is joined by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob joins Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is joined by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 19,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "notices",
+      "participle": "noticed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice notices Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is noticed by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob notices Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is noticed by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 20,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "fears",
+      "participle": "feared",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice fears Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is feared by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob fears Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is feared by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 21,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "respects",
+      "participle": "respected",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice respects Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is respected by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob respects Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is respected by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 22,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "advises",
+      "participle": "advised",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice advises Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is advised by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob advises Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is advised by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 23,
+      "pair_id": 0,
+      "names": [
+        "Alice",
+        "Bob"
+      ],
+      "verb": "recognizes",
+      "participle": "recognized",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Alice recognizes Bob.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Bob is recognized by Alice.",
+          "agent": "Alice",
+          "patient": "Bob"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Bob recognizes Alice.",
+          "agent": "Bob",
+          "patient": "Alice"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Alice is recognized by Bob.",
+          "agent": "Bob",
+          "patient": "Alice"
+        }
+      ]
+    },
+    {
+      "group_id": 24,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "likes",
+      "participle": "liked",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma likes David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is liked by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David likes Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is liked by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 25,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "hates",
+      "participle": "hated",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma hates David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is hated by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David hates Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is hated by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 26,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "admires",
+      "participle": "admired",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma admires David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is admired by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David admires Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is admired by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 27,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "praises",
+      "participle": "praised",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma praises David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is praised by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David praises Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is praised by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 28,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "blames",
+      "participle": "blamed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma blames David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is blamed by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David blames Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is blamed by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 29,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "helps",
+      "participle": "helped",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma helps David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is helped by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David helps Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is helped by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 30,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "sees",
+      "participle": "seen",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma sees David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is seen by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David sees Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is seen by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 31,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "meets",
+      "participle": "met",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma meets David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is met by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David meets Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is met by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 32,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "trusts",
+      "participle": "trusted",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma trusts David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is trusted by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David trusts Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is trusted by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 33,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "calls",
+      "participle": "called",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma calls David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is called by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David calls Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is called by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 34,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "greets",
+      "participle": "greeted",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma greets David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is greeted by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David greets Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is greeted by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 35,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "watches",
+      "participle": "watched",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma watches David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is watched by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David watches Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is watched by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 36,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "follows",
+      "participle": "followed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma follows David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is followed by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David follows Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is followed by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 37,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "remembers",
+      "participle": "remembered",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma remembers David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is remembered by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David remembers Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is remembered by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 38,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "teaches",
+      "participle": "taught",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma teaches David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is taught by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David teaches Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is taught by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 39,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "warns",
+      "participle": "warned",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma warns David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is warned by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David warns Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is warned by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 40,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "thanks",
+      "participle": "thanked",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma thanks David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is thanked by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David thanks Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is thanked by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 41,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "visits",
+      "participle": "visited",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma visits David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is visited by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David visits Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is visited by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 42,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "joins",
+      "participle": "joined",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma joins David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is joined by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David joins Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is joined by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 43,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "notices",
+      "participle": "noticed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma notices David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is noticed by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David notices Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is noticed by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 44,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "fears",
+      "participle": "feared",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma fears David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is feared by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David fears Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is feared by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 45,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "respects",
+      "participle": "respected",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma respects David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is respected by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David respects Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is respected by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 46,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "advises",
+      "participle": "advised",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma advises David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is advised by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David advises Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is advised by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 47,
+      "pair_id": 1,
+      "names": [
+        "Emma",
+        "David"
+      ],
+      "verb": "recognizes",
+      "participle": "recognized",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Emma recognizes David.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: David is recognized by Emma.",
+          "agent": "Emma",
+          "patient": "David"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: David recognizes Emma.",
+          "agent": "David",
+          "patient": "Emma"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Emma is recognized by David.",
+          "agent": "David",
+          "patient": "Emma"
+        }
+      ]
+    },
+    {
+      "group_id": 48,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "likes",
+      "participle": "liked",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah likes Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is liked by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam likes Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is liked by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 49,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "hates",
+      "participle": "hated",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah hates Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is hated by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam hates Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is hated by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 50,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "admires",
+      "participle": "admired",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah admires Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is admired by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam admires Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is admired by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 51,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "praises",
+      "participle": "praised",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah praises Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is praised by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam praises Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is praised by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 52,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "blames",
+      "participle": "blamed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah blames Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is blamed by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam blames Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is blamed by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 53,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "helps",
+      "participle": "helped",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah helps Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is helped by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam helps Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is helped by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 54,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "sees",
+      "participle": "seen",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah sees Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is seen by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam sees Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is seen by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 55,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "meets",
+      "participle": "met",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah meets Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is met by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam meets Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is met by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 56,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "trusts",
+      "participle": "trusted",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah trusts Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is trusted by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam trusts Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is trusted by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 57,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "calls",
+      "participle": "called",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah calls Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is called by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam calls Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is called by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 58,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "greets",
+      "participle": "greeted",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah greets Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is greeted by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam greets Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is greeted by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 59,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "watches",
+      "participle": "watched",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah watches Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is watched by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam watches Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is watched by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 60,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "follows",
+      "participle": "followed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah follows Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is followed by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam follows Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is followed by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 61,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "remembers",
+      "participle": "remembered",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah remembers Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is remembered by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam remembers Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is remembered by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 62,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "teaches",
+      "participle": "taught",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah teaches Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is taught by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam teaches Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is taught by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 63,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "warns",
+      "participle": "warned",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah warns Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is warned by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam warns Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is warned by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 64,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "thanks",
+      "participle": "thanked",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah thanks Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is thanked by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam thanks Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is thanked by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 65,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "visits",
+      "participle": "visited",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah visits Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is visited by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam visits Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is visited by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 66,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "joins",
+      "participle": "joined",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah joins Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is joined by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam joins Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is joined by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 67,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "notices",
+      "participle": "noticed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah notices Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is noticed by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam notices Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is noticed by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 68,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "fears",
+      "participle": "feared",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah fears Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is feared by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam fears Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is feared by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 69,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "respects",
+      "participle": "respected",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah respects Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is respected by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam respects Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is respected by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 70,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "advises",
+      "participle": "advised",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah advises Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is advised by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam advises Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is advised by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 71,
+      "pair_id": 2,
+      "names": [
+        "Sarah",
+        "Liam"
+      ],
+      "verb": "recognizes",
+      "participle": "recognized",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Sarah recognizes Liam.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Liam is recognized by Sarah.",
+          "agent": "Sarah",
+          "patient": "Liam"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Liam recognizes Sarah.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Sarah is recognized by Liam.",
+          "agent": "Liam",
+          "patient": "Sarah"
+        }
+      ]
+    },
+    {
+      "group_id": 72,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "likes",
+      "participle": "liked",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna likes Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is liked by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom likes Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is liked by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 73,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "hates",
+      "participle": "hated",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna hates Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is hated by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom hates Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is hated by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 74,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "admires",
+      "participle": "admired",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna admires Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is admired by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom admires Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is admired by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 75,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "praises",
+      "participle": "praised",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna praises Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is praised by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom praises Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is praised by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 76,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "blames",
+      "participle": "blamed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna blames Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is blamed by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom blames Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is blamed by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 77,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "helps",
+      "participle": "helped",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna helps Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is helped by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom helps Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is helped by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 78,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "sees",
+      "participle": "seen",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna sees Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is seen by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom sees Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is seen by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 79,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "meets",
+      "participle": "met",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna meets Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is met by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom meets Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is met by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 80,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "trusts",
+      "participle": "trusted",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna trusts Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is trusted by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom trusts Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is trusted by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 81,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "calls",
+      "participle": "called",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna calls Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is called by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom calls Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is called by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 82,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "greets",
+      "participle": "greeted",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna greets Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is greeted by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom greets Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is greeted by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 83,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "watches",
+      "participle": "watched",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna watches Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is watched by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom watches Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is watched by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 84,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "follows",
+      "participle": "followed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna follows Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is followed by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom follows Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is followed by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 85,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "remembers",
+      "participle": "remembered",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna remembers Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is remembered by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom remembers Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is remembered by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 86,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "teaches",
+      "participle": "taught",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna teaches Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is taught by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom teaches Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is taught by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 87,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "warns",
+      "participle": "warned",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna warns Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is warned by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom warns Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is warned by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 88,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "thanks",
+      "participle": "thanked",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna thanks Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is thanked by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom thanks Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is thanked by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 89,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "visits",
+      "participle": "visited",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna visits Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is visited by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom visits Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is visited by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 90,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "joins",
+      "participle": "joined",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna joins Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is joined by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom joins Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is joined by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 91,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "notices",
+      "participle": "noticed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna notices Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is noticed by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom notices Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is noticed by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 92,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "fears",
+      "participle": "feared",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna fears Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is feared by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom fears Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is feared by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 93,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "respects",
+      "participle": "respected",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna respects Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is respected by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom respects Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is respected by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 94,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "advises",
+      "participle": "advised",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna advises Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is advised by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom advises Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is advised by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 95,
+      "pair_id": 3,
+      "names": [
+        "Anna",
+        "Tom"
+      ],
+      "verb": "recognizes",
+      "participle": "recognized",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Anna recognizes Tom.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: Tom is recognized by Anna.",
+          "agent": "Anna",
+          "patient": "Tom"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: Tom recognizes Anna.",
+          "agent": "Tom",
+          "patient": "Anna"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Anna is recognized by Tom.",
+          "agent": "Tom",
+          "patient": "Anna"
+        }
+      ]
+    },
+    {
+      "group_id": 96,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "likes",
+      "participle": "liked",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary likes John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is liked by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John likes Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is liked by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 97,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "hates",
+      "participle": "hated",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary hates John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is hated by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John hates Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is hated by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 98,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "admires",
+      "participle": "admired",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary admires John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is admired by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John admires Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is admired by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 99,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "praises",
+      "participle": "praised",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary praises John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is praised by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John praises Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is praised by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 100,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "blames",
+      "participle": "blamed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary blames John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is blamed by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John blames Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is blamed by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 101,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "helps",
+      "participle": "helped",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary helps John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is helped by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John helps Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is helped by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 102,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "sees",
+      "participle": "seen",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary sees John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is seen by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John sees Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is seen by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 103,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "meets",
+      "participle": "met",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary meets John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is met by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John meets Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is met by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 104,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "trusts",
+      "participle": "trusted",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary trusts John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is trusted by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John trusts Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is trusted by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 105,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "calls",
+      "participle": "called",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary calls John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is called by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John calls Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is called by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 106,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "greets",
+      "participle": "greeted",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary greets John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is greeted by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John greets Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is greeted by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 107,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "watches",
+      "participle": "watched",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary watches John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is watched by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John watches Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is watched by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 108,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "follows",
+      "participle": "followed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary follows John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is followed by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John follows Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is followed by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 109,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "remembers",
+      "participle": "remembered",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary remembers John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is remembered by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John remembers Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is remembered by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 110,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "teaches",
+      "participle": "taught",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary teaches John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is taught by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John teaches Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is taught by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 111,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "warns",
+      "participle": "warned",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary warns John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is warned by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John warns Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is warned by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 112,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "thanks",
+      "participle": "thanked",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary thanks John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is thanked by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John thanks Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is thanked by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 113,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "visits",
+      "participle": "visited",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary visits John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is visited by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John visits Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is visited by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 114,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "joins",
+      "participle": "joined",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary joins John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is joined by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John joins Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is joined by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 115,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "notices",
+      "participle": "noticed",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary notices John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is noticed by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John notices Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is noticed by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 116,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "fears",
+      "participle": "feared",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary fears John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is feared by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John fears Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is feared by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 117,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "respects",
+      "participle": "respected",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary respects John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is respected by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John respects Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is respected by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 118,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "advises",
+      "participle": "advised",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary advises John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is advised by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John advises Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is advised by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    },
+    {
+      "group_id": 119,
+      "pair_id": 4,
+      "names": [
+        "Mary",
+        "John"
+      ],
+      "verb": "recognizes",
+      "participle": "recognized",
+      "sentences": [
+        {
+          "kind": "A1",
+          "text": "Note: Mary recognizes John.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "P1",
+          "text": "Note: John is recognized by Mary.",
+          "agent": "Mary",
+          "patient": "John"
+        },
+        {
+          "kind": "A2",
+          "text": "Note: John recognizes Mary.",
+          "agent": "John",
+          "patient": "Mary"
+        },
+        {
+          "kind": "P2",
+          "text": "Note: Mary is recognized by John.",
+          "agent": "John",
+          "patient": "Mary"
+        }
+      ]
+    }
+  ]
+}

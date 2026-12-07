@@ -27,3 +27,6 @@ venv/
 *.log
 *.out
 *.synctex.gz
+
+# Reference material (large, downloaded from OSF; user moves it away before pushes)
+denning_code/
