@@ -70,6 +70,25 @@ def task_residual_signed(layer, fold_k, tr_idx, te_idx, F, y, w, tol):
     return layer, fold_k, acc
 
 
+def task_centered_heads(layer, fold_k, tr_idx, te_idx, pairs_idx, stypes,
+                        zhead, fold_means, y, w, tol):
+    """Syntax-mean-centered absolute difference probe on head outputs
+    (leak-safe: type means come from the training vocab sets only)."""
+    m = fold_means[fold_k]  # {type: [n_layers, n_heads, head_dim]}
+    accs = []
+    for h in range(zhead.shape[2]):
+        ftrs, ftes = [], []
+        for pidx in (tr_idx, te_idx):
+            i = pairs_idx[pidx, 0]
+            j = pairs_idx[pidx, 1]
+            mi = np.stack([m[stypes[x]][layer, h] for x in i])
+            mj = np.stack([m[stypes[x]][layer, h] for x in j])
+            ftrs.append(np.abs((zhead[i, layer, h] - mi) - (zhead[j, layer, h] - mj)))
+        ftr, fte = ftrs
+        accs.append(pc.fit_logregcv(ftr, y[tr_idx], w[tr_idx], fte, y[te_idx], tol=tol))
+    return layer, fold_k, accs
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data", default=str(pc.DEFAULT_DATA))
@@ -88,6 +107,10 @@ def main():
                     help="order-randomization control: negate a random half "
                          "of the training pairs' signed features per fold "
                          "(signed heads only; H3 comparison skipped)")
+    ap.add_argument("--centered-abs", action="store_true",
+                    help="syntax-mean-centering control on head outputs: "
+                         "remove each sentence type's training-set mean "
+                         "before the absolute-difference readout (leak-safe)")
     args = ap.parse_args()
 
     E = pc.load_experiment(args.data, args.reps, args.unit_stats)
@@ -98,6 +121,10 @@ def main():
     print(f"pairs: {E['n_pairs']}; folds: {len(folds)}; "
           f"heads: {E['n_heads'] if args.limit_heads is None else args.limit_heads}",
           flush=True)
+
+    if args.centered_abs:
+        run_centered_abs_heads(E, layers, folds, heads, args)
+        return
 
     t0 = datetime.now()
     diffs = ["signed"] if args.flip_train_order else ["signed", "abs"]
@@ -211,6 +238,113 @@ def main():
 
     make_figures(out, head_stats, layers, len(heads), args.figdir,
                  skip_h3=args.flip_train_order)
+
+
+def run_centered_abs_heads(E, layers, folds, heads, args):
+    """Standalone centered-abs run on head outputs (own JSON + heatmap)."""
+    pairs_idx = E["pairs"][:, :2].astype(int)
+    stypes = np.array(E["sent_types"])
+    zhead = E["zhead"]
+    sent_sets = np.array(E["sent_set_ids"])
+
+    t0 = datetime.now()
+    fold_means = {}  # k -> {type: [n_layers, n_heads, head_dim]}
+    for k, (t_hold, v, tr_idx, te_idx) in enumerate(folds):
+        in_train_vocab = ~((sent_sets // 10) == v)
+        m = {}
+        for t in pc.SENT_TYPES:
+            idx = np.nonzero(in_train_vocab & (stypes == t))[0]
+            m[t] = zhead[idx].mean(axis=0)
+        fold_means[k] = m
+
+    rows = Parallel(n_jobs=args.jobs)(
+        delayed(task_centered_heads)(int(l), int(k), folds[k][2], folds[k][3],
+                                     pairs_idx, stypes, zhead, fold_means,
+                                     E["y"], E["w"], args.tol)
+        for l in layers for k in range(len(folds))
+    )
+    acc = {}
+    for layer, fold_k, accs in rows:
+        acc[(layer, fold_k)] = accs
+    print(f"  centered heads: {datetime.now() - t0}", flush=True)
+
+    n_folds = len(folds)
+    n_head_tests = len(layers) * len(heads)
+    head_stats = {}
+    for l in layers:
+        for h in heads:
+            accs = np.array([acc[(int(l), k)][h] for k in range(n_folds)])
+            t, p = stats.ttest_1samp(accs, 0.5, alternative="greater")
+            head_stats[(int(l), h)] = {
+                "mean": float(accs.mean()), "t": float(t), "p": float(p),
+                "p_bonferroni": min(1.0, float(p) * n_head_tests),
+            }
+    best = max(head_stats, key=lambda k: head_stats[k]["mean"])
+    out = {"metadata": {
+        "created": datetime.now().isoformat(timespec="seconds"),
+        "model": str(E["statsf"]["model"]),
+        "n_pairs": E["n_pairs"], "n_folds": n_folds,
+        "features": ("absolute difference of syntax-mean-centered head "
+                     "outputs; type means estimated on the training vocab "
+                     "sets only (leak-safe)"),
+        "chance": 0.5,
+    }, "heads": {f"{l},{h}": head_stats[(l, h)] for l, h in head_stats},
+        "best_head_centered": {"layer": best[0], "head": best[1],
+                               "mean": head_stats[best]["mean"],
+                               "p_bonferroni": head_stats[best]["p_bonferroni"]}}
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2)
+
+    accs_all = [v["mean"] for v in head_stats.values()]
+    n_sig = sum(1 for v in head_stats.values() if v["p_bonferroni"] < 0.05)
+    print(f"\ncentered heads: mean {np.mean(accs_all):.1%}, range "
+          f"{min(accs_all):.1%}-{max(accs_all):.1%}, sig: {n_sig}/{len(head_stats)}")
+    print(f"best centered head: layer {best[0]}, head {best[1]}, "
+          f"acc {head_stats[best]['mean']:.1%} "
+          f"(p_bonf={head_stats[best]['p_bonferroni']:.2e})")
+
+    # heatmap of the centered-abs head accuracies
+    plt.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["system-ui", "-apple-system", "Segoe UI", "DejaVu Sans"],
+        "text.color": pc.INK, "axes.edgecolor": pc.BASE,
+        "axes.labelcolor": pc.INK_SEC, "xtick.color": pc.INK_SEC,
+        "ytick.color": pc.INK_SEC, "axes.grid": True, "grid.color": pc.GRID,
+        "grid.linewidth": 0.8, "figure.facecolor": pc.SURFACE,
+        "axes.facecolor": pc.SURFACE,
+    })
+    ls = [int(l) for l in layers]
+    mat = np.full((len(heads), len(ls)), np.nan)
+    for l in ls:
+        for h in heads:
+            if (l, h) in head_stats:
+                mat[h, ls.index(l)] = head_stats[(l, h)]["mean"]
+    cmap = LinearSegmentedColormap.from_list("blue_ramp", pc.BLUE_STEPS)
+    fig, ax = plt.subplots(figsize=(7, 3.4))
+    im = ax.imshow(mat, aspect="auto", cmap=cmap, vmin=0.5, vmax=1.0,
+                   interpolation="nearest")
+    ax.set_xticks(range(len(ls)))
+    ax.set_xticklabels([str(l) for l in ls])
+    ax.set_xlabel("layer")
+    ax.set_yticks(range(len(heads)))
+    ax.set_yticklabels([str(h) for h in range(heads)])
+    ax.set_ylabel("attention head")
+    for spine in ("top", "right", "left", "bottom"):
+        ax.spines[spine].set_visible(False)
+    ax.tick_params(length=0)
+    ax.grid(False)
+    cbar = fig.colorbar(im, ax=ax, pad=0.02)
+    cbar.set_label("centered-abs decoding accuracy", color=pc.INK_SEC, fontsize=8)
+    cbar.ax.tick_params(colors=pc.INK_SEC, labelsize=8)
+    cbar.outline.set_edgecolor(pc.BASE)
+    fig.text(0.99, 0.01, "lightest = chance (50%)", color=pc.INK_SEC, fontsize=7, ha="right")
+    fig.tight_layout()
+    p1 = Path(args.figdir) / "head_probe_centered_abs_heatmap.png"
+    p1.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(p1, dpi=200)
+    plt.close(fig)
+    print(f"Wrote figure to {p1}")
 
 
 def make_figures(out, head_stats, layers, n_heads, figdir, skip_h3=False):

@@ -134,7 +134,7 @@ def load_experiment(data_path=None, reps_path=None, stats_path=None):
     F_head = zhead[pairs[:, 0].astype(int)] - zhead[pairs[:, 1].astype(int)]
     return dict(data=data, reps=reps, statsf=statsf, pairs=pairs, y=y, w=w,
                 folds=folds, F_resid=F_resid, F_head=F_head,
-                zres=zres, sent_types=types,
+                zres=zres, zhead=zhead, sent_types=types,
                 sent_set_ids=[int(s) for s in set_ids],
                 n_pairs=len(pairs), n_layers=reps["resid"].shape[1],
                 n_heads=reps["head"].shape[2])
