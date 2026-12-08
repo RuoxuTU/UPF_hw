@@ -35,6 +35,9 @@ python src/extract_representations.py --device cuda
 #       python residual_probe.py --centered-abs --jobs -1 \
 #           --out ../results/residual_probe_centered_abs.json
 #       (syntax-mean-centered abs diff, leak-safe; observed 43-51%)
+#       python head_probe.py --centered-abs --jobs -1 \
+#           --out ../results/head_probe_centered_abs.json
+#       (same on heads; observed mean 49.3%, best 56.7%)
 cd src
 python residual_probe.py --jobs -1
 #    -> ../results/residual_probe_results.json + ../results/figures/residual_probe.png

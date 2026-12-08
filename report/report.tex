@@ -186,8 +186,9 @@ residual peaks where the best heads live (layers 13--16).
 stacks the readouts into a ladder: the role-aligned signed difference
 decodes up to 71.1\%, while every direction-blind variant sits at
 chance---absolute differences (residual peak 51.0\%; heads 42.5--53.9\%),
-syntax-mean-centered absolute differences (43.4--51.0\%, all
-$p_{\mathrm{bonf}}=1.0$), and signed differences with a random half of the
+syntax-mean-centered absolute differences (residual 43.4--51.0\%, all
+$p_{\mathrm{bonf}}=1.0$; heads overall mean 49.3\%, best 56.7\%, 3/336
+marginally significant), and signed differences with a random half of the
 training pairs negated (residual 45.2--52.3\%; heads overall mean 50.2\%,
 0/336 significant). Shuffled training labels also fall to chance (48.6\%
 grand mean), ruling out pipeline leakage. The role-consistency signal
@@ -198,25 +199,19 @@ subspace; signed differences with the role-aligned order are the correct
 feature, matching Denning et al.'s implementation choice.
 
 \textbf{A sign-shortcut confound, addressed by a direction diagnosis.}
-The role-aligned subtraction order introduces a latent asymmetry: within
-every sentence-type combo, the same-role pairs always subtract in one
-fixed direction, while the swapped-role pairs split evenly between the
-fixed direction and its reverse. A probe that only learned the
-syntax-direction sign (positive $\Rightarrow$ same-role) would score
-100\% on same-role and 50\% on swapped-role pairs---75\% overall---without
-any role knowledge. We broke down the test predictions by (label,
-subtraction direction): the pure-shortcut hypothesis predicts $\approx$0\%
-accuracy on swapped-role pairs in the fixed direction (all mislabeled as
-same-role) and $\approx$100\% on reversed-direction pairs. Observed at the
-peak layers 13--15: 43.5--60.7\% and 66.0--71.5\%, with same-role pairs
-at 78.8--84.6\% rather than 100\%. The probe's success is not reducible
-to the sign shortcut---swapped-role pairs in the fixed direction are
-classified far above the shortcut's 0\%---though the reversed-direction
-advantage shows the alignment tax is partially exploited. Full
-direction-balancing is unavailable to a linear probe here by
-construction: balancing would negate half of the swapped-role features and
-thereby destroy the role direction itself, which is exactly what the
-order-flip control demonstrates.
+The role-aligned order introduces a latent asymmetry: within each type
+combo, same-role pairs always subtract in one fixed direction while
+swapped-role pairs split directions, so a sign-only probe would reach
+75\% (100\% on same-role, 50\% on swapped-role) without role knowledge.
+Breaking test predictions down by (label, direction) rejects the pure
+shortcut: at peak layers 13--15 the fixed-direction swapped-role cell is
+43.5--60.7\% (the shortcut predicts $\approx$0\%) and same-role pairs
+78.8--84.6\% (not 100\%); the reversed-direction advantage
+(66.0--71.5\%) shows the alignment tax is partially exploited. Full
+direction-balancing is unavailable to a linear role probe by
+construction---it would negate half of the swapped-role features,
+destroying the role direction itself (as the order-flip control
+demonstrates).
 
 \section{Interpretation}
 
