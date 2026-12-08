@@ -133,12 +133,11 @@ $C$) on the residual stream.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.85\textwidth]{../results/figures/residual_probe.png}
-  \caption{Residual-stream role-pair decoding by layer (mean over 20 joint
-  OOD folds). Signed differences decode roles from layer 1 on and peak at
-  layers 13--15 (71.1\%, $p_{\mathrm{bonf}}<10^{-8}$); absolute differences
-  are at chance in every layer; both the shuffled-label control (48.6\%
-  grand mean) and the order-flip control (a random half of the training
-  pairs negated) stay at chance.}
+  \caption{The readout ladder on the residual stream (mean over 20 joint
+  OOD folds): the role-aligned signed difference decodes from layer 1 on
+  and peaks at layers 13--15 (71.1\%, $p_{\mathrm{bonf}}<10^{-8}$), while
+  the absolute-difference, syntax-mean-centered absolute-difference,
+  order-flipped, and shuffled-label controls all stay at chance.}
   \label{fig:resid}
 \end{figure}
 
@@ -183,29 +182,20 @@ any single head. The pattern is ``heads extract, residual integrates''
 rather than global dilution: what heads write is retained, and the
 residual peaks where the best heads live (layers 13--16).
 
-\textbf{Direction, not magnitude.} Absolute-difference features are at
-chance \emph{everywhere} (heads 42.5--53.9\%; residual peak 51.0\%). A
-second control makes the same point from the other side: randomly negating
-half of the training pairs' signed features (simulating an unconstrained
-subtraction order) drops residual decoding to chance in every layer
-(45.2--52.3\%, all $p_{\mathrm{bonf}}=1.0$); the same randomization
-applied to the 336 head probes is likewise at chance (overall mean
-50.2\%, range 43.9--55.0\%, 0/336 significant). The role-consistency
-signal is carried by the \emph{aligned direction} of the representation
-difference between the two sentences---not by its magnitude, and not by
-the syntax-vector component that a fixed subtraction order cancels;
-signed differences with the role-aligned order are the correct feature,
-matching Denning et al.'s implementation choice. A third control rules
-out the remaining possibility that role magnitude was merely masked by
-the dominant between-construction difference: subtracting each sentence
-type's training-set mean before the absolute-difference readout (a
-leak-safe centering; 43.4--51.0\% in every layer, all
-$p_{\mathrm{bonf}}=1.0$) still yields chance---the role signal has no
-magnitude component even in the within-construction residuals.
-
-\textbf{P3 (permutation control): confirmed.} With shuffled training
-labels the residual probes fall to 48.6\% (grand mean), ruling out leakage
-through the feature construction or the fold scheme.
+\textbf{The role signal is a pure direction.} Figure~\ref{fig:resid}
+stacks the readouts into a ladder: the role-aligned signed difference
+decodes up to 71.1\%, while every direction-blind variant sits at
+chance---absolute differences (residual peak 51.0\%; heads 42.5--53.9\%),
+syntax-mean-centered absolute differences (43.4--51.0\%, all
+$p_{\mathrm{bonf}}=1.0$), and signed differences with a random half of the
+training pairs negated (residual 45.2--52.3\%; heads overall mean 50.2\%,
+0/336 significant). Shuffled training labels also fall to chance (48.6\%
+grand mean), ruling out pipeline leakage. The role-consistency signal
+therefore lives exclusively in the \emph{aligned direction} of the
+representation difference---from the B-agent sentence state to the
+A-agent sentence state---with no magnitude component in the residual
+subspace; signed differences with the role-aligned order are the correct
+feature, matching Denning et al.'s implementation choice.
 
 \section{Interpretation}
 

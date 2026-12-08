@@ -38,6 +38,7 @@ BLUE = "#257de0"      # slot 1 blue      (signed / residual)
 ORANGE = "#f47230"    # slot 2 orange    (abs / best head)
 AQUA = "#00b894"      # slot 3 aqua      (shuffled labels)
 OCHRE = "#f2a600"     # slot 4 yellow    (order-flipped)
+MAGENTA = "#ee7fac"   # slot 5 magenta   (centered abs)
 BLUE_STEPS = ["#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced",
               "#338ced", "#257de0", "#2370cd", "#1b64be", "#1757ac", "#0f4a96",
               "#0e3d7e"]
