@@ -1,4 +1,4 @@
-# How to run (design v2, GPU server recommended)
+# How to run (design v2)
 
 All scripts auto-detect the device (CUDA if available) and accept
 `--device cuda|mps|cpu`. Run from the repo root, in an env created from
@@ -26,25 +26,18 @@ python src/behavioural_check.py --device cuda
 python src/extract_representations.py --device cuda
 #    -> data/representations.npz (~230 MB, gitignored)
 
-# 4a. residual-stream probe: signed vs absolute differences + permutation
-python src/residual_probe.py --jobs -1
-#    -> results/residual_probe_results.json + results/figures/residual_probe.png
+# 4a. residual-stream probe: signed vs absolute differences + permutation.
+#     Run from src/ so the utils module is importable in the joblib workers.
+cd src
+python residual_probe.py --jobs -1
+#    -> ../results/residual_probe_results.json + ../results/figures/residual_probe.png
 
 # 4b. head-output probe + best-head-vs-residual comparison (--skip-heads-abs
 #     halves the runtime; absolute features are at chance anyway)
-python src/head_probe.py --jobs -1
-#    -> results/head_probe_results.json + results/figures/head_probe_heatmap.png,
+python head_probe.py --jobs -1
+#    -> ../results/head_probe_results.json + ../results/figures/head_probe_heatmap.png,
 #       head_vs_residual.png
 ```
-
-Steps 1-3 need the model (GPU; ~10-20 min total on a 96GB card — batch 64
-is plenty). Step 4 is CPU-side (sklearn); `--jobs -1` uses all cores
-(full run = 28 layers x 336 heads x 20 folds x 5-C inner CV; ~1-2 h
-single-core, minutes on a many-core server).
-
-Pilots (validated locally, base model, 10-set subset):
-- behavioural: AS 100%, CS 95%, PS 100%, CO 95% (78/80)
-- extraction + probe pipeline: runs end-to-end on the subset
 
 Notes:
 - First run downloads `Qwen/Qwen2.5-1.5B` (~3 GB) to the HF cache
@@ -56,5 +49,3 @@ Notes:
   corpus sampling SEED=0; extraction `torch.manual_seed(0)`; classifier
   and inner-CV seeds fixed (random_state=0). GPU float32 forwards may
   differ in last bits across devices; accuracies are insensitive to this.
-- The earlier pilot experiment (linear decoding of subject identity) now
-  lives in `0_given_hypothesis_auto/`; it is not part of this run.
