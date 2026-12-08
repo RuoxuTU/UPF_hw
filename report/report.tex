@@ -195,7 +195,13 @@ signal is carried by the \emph{aligned direction} of the representation
 difference between the two sentences---not by its magnitude, and not by
 the syntax-vector component that a fixed subtraction order cancels;
 signed differences with the role-aligned order are the correct feature,
-matching Denning et al.'s implementation choice.
+matching Denning et al.'s implementation choice. A third control rules
+out the remaining possibility that role magnitude was merely masked by
+the dominant between-construction difference: subtracting each sentence
+type's training-set mean before the absolute-difference readout (a
+leak-safe centering; 43.4--51.0\% in every layer, all
+$p_{\mathrm{bonf}}=1.0$) still yields chance---the role signal has no
+magnitude component even in the within-construction residuals.
 
 \textbf{P3 (permutation control): confirmed.} With shuffled training
 labels the residual probes fall to 48.6\% (grand mean), ruling out leakage

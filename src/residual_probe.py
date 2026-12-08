@@ -53,6 +53,33 @@ def task(diff_type, layer, fold_k, tr_idx, te_idx, F, y, w, tol, flip_seed=None)
     return diff_type, layer, fold_k, acc
 
 
+def task_centered_abs(layer, fold_k, tr_idx, te_idx, pairs_idx, stypes, zres,
+                      fold_means, y, w, tol):
+    """Syntax-mean-centered absolute difference probe (leak-safe).
+
+    Each sentence's z-scored vector is centered by the mean of its sentence
+    type, where the type means are computed on the TRAINING sentences of
+    that fold only; the pair feature is the absolute difference of the two
+    centered vectors. This removes the dominant between-construction
+    direction before the direction-blind (abs) readout, so any above-chance
+    decoding must come from a magnitude component of role information in
+    the within-construction residuals.
+    """
+    m = fold_means[fold_k]  # {type: [n_layers, hidden]}
+
+    def feat(pidx):
+        i = pairs_idx[pidx, 0]
+        j = pairs_idx[pidx, 1]
+        mi = np.stack([m[stypes[x]][layer] for x in i])
+        mj = np.stack([m[stypes[x]][layer] for x in j])
+        return np.abs((zres[i, layer] - mi) - (zres[j, layer] - mj))
+
+    ftr = feat(tr_idx)
+    fte = feat(te_idx)
+    acc = pc.fit_logregcv(ftr, y[tr_idx], w[tr_idx], fte, y[te_idx], tol=tol)
+    return layer, fold_k, acc
+
+
 def task_permutation(layer, fold_k, tr_idx, te_idx, F, y, rng_seed):
     rng = np.random.default_rng(rng_seed + fold_k)
     y_perm = y.copy()
@@ -78,6 +105,10 @@ def main():
                     help="order-randomization control: negate a random half "
                          "of the training pairs' signed features per fold "
                          "(signed probe only; abs and permutation skipped)")
+    ap.add_argument("--centered-abs", action="store_true",
+                    help="syntax-mean-centering control: remove each sentence "
+                         "type's training-set mean before the absolute-"
+                         "difference readout (leak-safe; dedicated run)")
     args = ap.parse_args()
 
     E = pc.load_experiment(args.data, args.reps, args.unit_stats)
@@ -86,6 +117,10 @@ def main():
     folds = E["folds"][: args.limit_folds] if args.limit_folds else E["folds"]
     print(f"pairs: {E['n_pairs']} (pos {int(E['y'].sum())}, neg "
           f"{int((1 - E['y']).sum())}); folds: {len(folds)}", flush=True)
+
+    if args.centered_abs:
+        run_centered_abs(E, layers, folds, args)
+        return
 
     t0 = datetime.now()
     res_acc = {d: {} for d in ["signed", "abs"]}
@@ -167,6 +202,101 @@ def main():
         print(f"permutation control grand mean: {out['permutation']['grand_mean']:.1%}")
 
     make_figure(out, layers, args.fig)
+
+
+def run_centered_abs(E, layers, folds, args):
+    """Standalone centered-abs run (own JSON + figure)."""
+    pairs_idx = E["pairs"][:, :2].astype(int)
+    stypes = E["sent_types"]
+    zres = E["zres"]
+    n_layers_total = E["n_layers"]
+
+    t0 = datetime.now()
+    sent_sets = np.array(E["sent_set_ids"])
+    stypes_arr = np.array(stypes)
+    fold_means = {}  # k -> {type: [n_layers, hidden]}
+    for k, (t_hold, v, tr_idx, te_idx) in enumerate(folds):
+        # type means over all sentences of the TRAINING vocab sets (40 sets
+        # x 8 sentences cover all 4 types); test-vocab sentences never
+        # contribute, so centering is leak-safe
+        in_train_vocab = ~(((sent_sets // 10) == v))
+        m = {}
+        for t in pc.SENT_TYPES:
+            idx = np.nonzero(in_train_vocab & (stypes_arr == t))[0]
+            assert len(idx) == 80, (k, t, len(idx))
+            m[t] = zres[idx].mean(axis=0)  # [n_layers, hidden]
+        fold_means[k] = m
+
+    rows = Parallel(n_jobs=args.jobs)(
+        delayed(task_centered_abs)(int(l), int(k), folds[k][2], folds[k][3],
+                                   pairs_idx, stypes, zres, fold_means,
+                                   E["y"], E["w"], args.tol)
+        for l in layers for k in range(len(folds))
+    )
+    acc = {}
+    for layer, fold_k, a in rows:
+        acc[(layer, fold_k)] = a
+    print(f"  centered abs: {datetime.now() - t0}", flush=True)
+
+    out = {"metadata": {
+        "created": datetime.now().isoformat(timespec="seconds"),
+        "model": str(E["statsf"]["model"]),
+        "n_pairs": E["n_pairs"], "n_folds": len(folds),
+        "cv": "20 joint folds (4 held-out sentence types x 5 vocab folds)",
+        "features": ("absolute difference of syntax-mean-centered residuals; "
+                     "type means estimated on the training fold only "
+                     "(leak-safe), applied to train and test"),
+        "classifier": "LogisticRegressionCV (same protocol as signed/abs)",
+        "chance": 0.5,
+    }, "centered_abs": {}}
+    for l in layers:
+        accs = np.array([acc[(int(l), k)] for k in range(len(folds))])
+        t, p = stats.ttest_1samp(accs, 0.5, alternative="greater")
+        out["centered_abs"][str(l)] = {
+            "mean": float(accs.mean()), "sd": float(accs.std(ddof=1)),
+            "min": float(accs.min()), "max": float(accs.max()),
+            "t": float(t), "p": float(p),
+            "p_bonferroni": min(1.0, float(p) * len(layers)),
+        }
+
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2)
+
+    print("\ncentered-abs mean acc by layer:")
+    for l in layers:
+        r = out["centered_abs"][str(l)]
+        print(f"  layer {int(l):>2}: {r['mean']:.1%} (p_bonf={r['p_bonferroni']:.2e})")
+
+    plt.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["system-ui", "-apple-system", "Segoe UI", "DejaVu Sans"],
+        "text.color": pc.INK, "axes.edgecolor": pc.BASE,
+        "axes.labelcolor": pc.INK_SEC, "xtick.color": pc.INK_SEC,
+        "ytick.color": pc.INK_SEC, "axes.grid": True, "grid.color": pc.GRID,
+        "grid.linewidth": 0.8, "figure.facecolor": pc.SURFACE,
+        "axes.facecolor": pc.SURFACE,
+    })
+    ls = [int(l) for l in layers]
+    fig, ax = plt.subplots(figsize=(7, 3.2))
+    ax.axhline(0.5, color=pc.INK_SEC, linestyle="--", linewidth=1, zorder=1)
+    ax.annotate("chance (50%)", xy=(ls[0], 0.5), xytext=(4, 7),
+                textcoords="offset points", color=pc.INK_SEC, fontsize=8, va="bottom")
+    ax.plot(ls, [out["centered_abs"][str(l)]["mean"] for l in ls],
+            color=pc.ORANGE, linewidth=2, marker="o", markersize=3,
+            label="centered abs. difference", zorder=3)
+    ax.set_xlabel("layer")
+    ax.set_ylabel("role-pair decoding accuracy")
+    ax.set_ylim(0, 1.0)
+    ax.set_xticks(list(range(0, max(ls) + 1, 4)))
+    ax.legend(frameon=False, loc="lower left", fontsize=8)
+    for spine in ("top", "right"):
+        ax.spines[spine].set_visible(False)
+    fig.tight_layout()
+    Path(args.fig).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(args.fig, dpi=200)
+    plt.close(fig)
+    print(f"Wrote figure to {args.fig}")
 
 
 def make_figure(out, layers, figpath):
