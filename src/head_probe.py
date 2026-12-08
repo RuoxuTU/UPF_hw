@@ -347,6 +347,61 @@ def run_centered_abs_heads(E, layers, folds, heads, args):
     print(f"Wrote figure to {p1}")
 
 
+def make_ladder_figure(figdir):
+    """Head readout ladder: per-layer mean over the 12 heads for the four
+    readouts (signed / abs / centered-abs / order-flipped), read from the
+    committed result JSONs. Mirrors the residual-stream ladder so the two
+    components can be compared side by side."""
+    root = Path(__file__).resolve().parent.parent
+
+    def mean_per_layer(heads_dict):
+        layers = sorted({int(k.split(",")[0]) for k in heads_dict})
+        m = {l: float(np.mean([v["mean"] for k, v in heads_dict.items()
+                               if int(k.split(",")[0]) == l])) for l in layers}
+        return layers, [m[l] for l in layers]
+
+    signed = json.load(open(root / "results" / "head_probe_results.json"))
+    centered = json.load(open(root / "results" / "head_probe_centered_abs.json"))
+    flipped = json.load(open(root / "results" / "head_probe_flipped.json"))
+    ls, m_signed = mean_per_layer(signed["heads"]["signed"])
+    _, m_abs = mean_per_layer(signed["heads"]["abs"])
+    _, m_cent = mean_per_layer(centered["heads"])
+    _, m_flip = mean_per_layer(flipped["heads"]["signed"])
+
+    plt.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["system-ui", "-apple-system", "Segoe UI", "DejaVu Sans"],
+        "text.color": pc.INK, "axes.edgecolor": pc.BASE,
+        "axes.labelcolor": pc.INK_SEC, "xtick.color": pc.INK_SEC,
+        "ytick.color": pc.INK_SEC, "axes.grid": True, "grid.color": pc.GRID,
+        "grid.linewidth": 0.8, "figure.facecolor": pc.SURFACE,
+        "axes.facecolor": pc.SURFACE,
+    })
+    fig, ax = plt.subplots(figsize=(7, 3.2))
+    ax.axhline(0.5, color=pc.INK_SEC, linestyle="--", linewidth=1, zorder=1)
+    ax.plot(ls, m_signed, color=pc.BLUE, linewidth=2, marker="o", markersize=3,
+            label="signed difference", zorder=3)
+    ax.plot(ls, m_abs, color=pc.ORANGE, linewidth=2, marker="o", markersize=3,
+            label="absolute difference", zorder=3)
+    ax.plot(ls, m_flip, color=pc.OCHRE, linewidth=2, marker="o", markersize=3,
+            label="order-flipped", zorder=3)
+    ax.plot(ls, m_cent, color=pc.MAGENTA, linewidth=2, marker="o", markersize=3,
+            label="syntax-centered abs.", zorder=3)
+    ax.set_xlabel("layer")
+    ax.set_ylabel("decoding accuracy (mean over heads)")
+    ax.set_ylim(0, 1.0)
+    ax.set_xticks(list(range(0, max(ls) + 1, 4)))
+    ax.legend(frameon=False, loc="lower left", fontsize=7)
+    for spine in ("top", "right"):
+        ax.spines[spine].set_visible(False)
+    fig.tight_layout()
+    p = Path(figdir) / "head_readout_ladder.png"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(p, dpi=200)
+    plt.close(fig)
+    print(f"Wrote figure to {p}")
+
+
 def make_figures(out, head_stats, layers, n_heads, figdir, skip_h3=False):
     plt.rcParams.update({
         "font.family": "sans-serif",

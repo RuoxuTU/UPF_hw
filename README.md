@@ -1,63 +1,53 @@
-# DeCoR candidate research exercise: argument representation in language models
+# DeCoR candidate research exercise: thematic roles in a small language model
 
-Investigation of how a small language model internally distinguishes role-reversed
-minimal pairs such as *"Alice likes Bob."* vs. *"Bob likes Alice."*, building on the
-behavioural sanity check provided by the DeCoR team (see `starter/`).
+Does a 1.5B model trained only on word prediction know "who did what to
+whom"? We probe **Qwen2.5-1.5B (base)** on controlled active/passive
+sentence quadruples with joint out-of-distribution cross-validation
+(unseen sentence types × unseen vocabulary), extending Denning et al.
+(2026). Full report: [report/report.pdf](report/report.pdf) (4 pages);
+design rationale: [report/experiment_design.md](report/experiment_design.md).
 
-## Repository structure
+## Headline results
+
+- Behavioural check (construction-matched pseudo-likelihood): **353/400 = 88.2%**
+- Attention-head outputs decode role consistency OOD: **best head 68.0%**
+  (57/336 heads significant after Bonferroni)
+- Residual stream peaks at **71.1%** (layers 13–15): heads extract,
+  residual integrates
+- The role signal is a **pure direction**: absolute, syntax-centered
+  absolute, and order-flipped readouts all at chance; shuffled labels 48.6%
+
+## Repository
 
 ```
-├── README.md              # this file
-├── requirements.txt       # exact pip dependency pins
-├── environment.yml        # conda environment definition
-├── original/              # original material provided by the DeCoR team
-│   ├── decor_homework_outline.txt   # assignment text
-│   ├── binding_sanity_check.py      # behavioural sanity check
-│   └── original_behavioral_result.txt  # its output (baseline 36/36)
-└── test/                  # our experiment (same framework: src/data/results/report)
-    ├── README.md          # experiment run instructions (incl. GPU server notes)
-    ├── src/               # generate_dataset, behavioural_check,
-    │   │                  #   extract_hidden_states, probe
-    ├── data/              # generated datasets
-    ├── results/           # experiment outputs
-    └── report/            # experiment design + final report
+├── src/               # pipeline: generate_stimuli, rogue_dimension_control,
+│   │                  #   behavioural_check, extract_representations,
+│   │                  #   residual_probe, head_probe, utils
+├── data/              # stimuli.json + generated artifacts
+├── results/           # probe results (JSON) + figures
+├── report/            # experiment_design.md + report.tex/pdf
+├── 0_given_task/      # assignment text + starter sanity check
+├── 0_given_hypothesis_auto/  # earlier pilot experiment (reference)
+├── z_denning_code/    # Denning et al. paper + code (reference)
+├── RUN.md             # full run instructions
+└── requirements.txt / environment.yml
 ```
 
-## Environment setup
+## Environment
 
-Tested on **macOS (Apple Silicon), CPU only**, with **Python 3.13.18**.
-The sanity check runs in a few minutes on CPU; no GPU is required.
+Python 3.13; CPU suffices (GPU optional). From `environment.yml`
+(`conda env create -f environment.yml`) or `pip install -r requirements.txt`.
+First run downloads `Qwen/Qwen2.5-1.5B` (~3 GB) to the HF cache.
 
-**Option A — from the conda definition:**
+## Run
+
+See [RUN.md](RUN.md) for the five-step pipeline (stimuli → COCA unit
+stats → behavioural check → extraction → probes). Quick start:
 
 ```bash
-conda env create -f environment.yml
-conda activate upf_hw
+python src/generate_stimuli.py
+python src/rogue_dimension_control.py --device cuda   # or CPU
+python src/behavioural_check.py --device cuda
+python src/extract_representations.py --device cuda
+cd src && python residual_probe.py --jobs -1 && python head_probe.py --jobs -1
 ```
-
-**Option B — into an existing conda env:**
-
-```bash
-conda create -n upf_hw python=3.13 pip
-conda activate upf_hw
-pip install -r requirements.txt
-```
-
-## Running the sanity check
-
-```bash
-python starter/binding_sanity_check.py
-```
-
-On first run, `transformers` downloads `Qwen/Qwen2.5-1.5B-Instruct` (~3 GB) from the
-HuggingFace Hub into `~/.cache/huggingface`. Set `HF_HOME` to change the cache location.
-
-The script generates 18 minimal pairs (4 names × 3 verbs), asks "Who \<verb\> the other
-person?" for each sentence and its role-reversed partner, and reports per-item
-correctness and overall accuracy by comparing next-token probabilities of the two names.
-
-## Notes
-
-- The model is loaded in `float32`; script limits inference to 4 threads.
-- Versions in `requirements.txt` were exported from the tested environment
-  (`pip freeze`) to guarantee reproducibility.
