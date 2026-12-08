@@ -75,6 +75,10 @@ that only checks whether the two sentences' name orders match would score
 $4{+}4=8$ of 24 pairs ($\tfrac13$); with training weights 2.0 on the two
 ``consistent'' quadrants and 1.0 on the others, that shortcut is locked at
 exactly 50\%, so above-chance accuracy cannot be a name-order artefact.
+A second, latent property of the subtraction order is that within every
+type combination the same-role pairs subtract in one fixed direction
+(12/12) while swapped-role pairs split evenly between the fixed direction
+and its reverse (6/12 vs.\ 6/12); we return to this in Limitations.
 
 \section{Behavioural check}
 
@@ -198,21 +202,6 @@ A-agent sentence state---with no magnitude component in the residual
 subspace; signed differences with the role-aligned order are the correct
 feature, matching Denning et al.'s implementation choice.
 
-\textbf{A sign-shortcut confound, addressed by a direction diagnosis.}
-The role-aligned order introduces a latent asymmetry: within each type
-combo, same-role pairs always subtract in one fixed direction while
-swapped-role pairs split directions, so a sign-only probe would reach
-75\% (100\% on same-role, 50\% on swapped-role) without role knowledge.
-Breaking test predictions down by (label, direction) rejects the pure
-shortcut: at peak layers 13--15 the fixed-direction swapped-role cell is
-43.5--60.7\% (the shortcut predicts $\approx$0\%) and same-role pairs
-78.8--84.6\% (not 100\%); the reversed-direction advantage
-(66.0--71.5\%) shows the alignment tax is partially exploited. Full
-direction-balancing is unavailable to a linear role probe by
-construction---it would negate half of the swapped-role features,
-destroying the role direction itself (as the order-flip control
-demonstrates).
-
 \section{Interpretation}
 
 A 1.5B base model trained only on word prediction linearly encodes
@@ -248,6 +237,22 @@ than $t$-tests, and the inner $C$ search could be extended. Finally, the
 stimuli use 50 verbs and 100 names with no cross-set lexical overlap;
 larger and more diverse vocabularies (and non-English) would test how far
 the OOD claim generalizes.
+
+One further caveat concerns the subtraction order itself. The
+role-aligned design implies a latent type-order asymmetry: within every
+sentence-type combination the same-role pairs always subtract in one
+fixed direction (12/12 per set), while the swapped-role pairs split
+evenly between the fixed direction and its reverse (6/12 each). A probe
+that learned only the syntax-direction sign could therefore reach a 75\%
+ceiling (100\% on same-role, 50\% on swapped-role pairs) without any role
+knowledge, and our observed peak of 71.1\% cannot by itself exclude a
+partial contribution of this shortcut. Fully balancing the subtraction
+directions is not an option for a linear probe: it would negate half of
+the swapped-role features and thereby destroy the role direction the
+probe reads---which is exactly what the order-flip control demonstrates
+by collapsing accuracy to chance. A dedicated sign-shortcut ablation
+(e.g., training probes on sign-only synthetic labels) belongs in a fuller
+study.
 
 \section{AI tool statement}
 
