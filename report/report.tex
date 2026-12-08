@@ -183,11 +183,16 @@ rather than global dilution: what heads write is retained, and the
 residual peaks where the best heads live (layers 13--16).
 
 \textbf{Direction, not magnitude.} Absolute-difference features are at
-chance \emph{everywhere} (heads 42.5--53.9\%; residual peak 51.0\%). The
-role-consistency signal is carried by the \emph{direction} of the
-representation difference between the two sentences, not by its magnitude;
-signed differences are the correct feature, matching Denning et al.'s
-implementation choice.
+chance \emph{everywhere} (heads 42.5--53.9\%; residual peak 51.0\%). A
+second control makes the same point from the other side: randomly negating
+half of the training pairs' signed features (simulating an unconstrained
+subtraction order) drops residual decoding to chance in every layer
+(45.2--52.3\%, all $p_{\mathrm{bonf}}=1.0$). The role-consistency signal
+is carried by the \emph{aligned direction} of the representation
+difference between the two sentences---not by its magnitude, and not by
+the syntax-vector component that a fixed subtraction order cancels;
+signed differences with the role-aligned order are the correct feature,
+matching Denning et al.'s implementation choice.
 
 \textbf{P3 (permutation control): confirmed.} With shuffled training
 labels the residual probes fall to 48.6\% (grand mean), ruling out leakage

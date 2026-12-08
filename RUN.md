@@ -28,6 +28,10 @@ python src/extract_representations.py --device cuda
 
 # 4a. residual-stream probe: signed vs absolute differences + permutation.
 #     Run from src/ so the utils module is importable in the joblib workers.
+#     Order-randomization control (recommended, ~1 min):
+#       python residual_probe.py --jobs -1 --flip-train-order \
+#           --out ../results/residual_probe_flipped.json
+#       (signed decoding must fall to chance; observed 45-52%)
 cd src
 python residual_probe.py --jobs -1
 #    -> ../results/residual_probe_results.json + ../results/figures/residual_probe.png

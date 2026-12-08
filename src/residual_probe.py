@@ -29,18 +29,26 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-import probe_common as pc
+import utils as pc
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "results" / "residual_probe_results.json"
 DEFAULT_FIG = ROOT / "results" / "figures" / "residual_probe.png"
 
 
-def task(diff_type, layer, fold_k, tr_idx, te_idx, F, y, w, tol):
+def task(diff_type, layer, fold_k, tr_idx, te_idx, F, y, w, tol, flip_seed=None):
     ftr = F[tr_idx, layer]
     fte = F[te_idx, layer]
     if diff_type == "abs":
         ftr, fte = np.abs(ftr), np.abs(fte)
+    elif flip_seed is not None:
+        # order-randomization control: negate a random half of the TRAINING
+        # pairs' signed features (simulates an unconstrained subtraction
+        # order); test features are untouched
+        rng = np.random.default_rng(flip_seed + fold_k)
+        flip = rng.random(len(tr_idx)) < 0.5
+        ftr = ftr.copy()
+        ftr[flip] = -ftr[flip]
     acc = pc.fit_logregcv(ftr, y[tr_idx], w[tr_idx], fte, y[te_idx], tol=tol)
     return diff_type, layer, fold_k, acc
 
@@ -66,6 +74,10 @@ def main():
     ap.add_argument("--limit-folds", type=int, default=None)
     ap.add_argument("--skip-permutation", action="store_true")
     ap.add_argument("--tol", type=float, default=1e-4)
+    ap.add_argument("--flip-train-order", action="store_true",
+                    help="order-randomization control: negate a random half "
+                         "of the training pairs' signed features per fold "
+                         "(signed probe only; abs and permutation skipped)")
     args = ap.parse_args()
 
     E = pc.load_experiment(args.data, args.reps, args.unit_stats)
@@ -77,18 +89,22 @@ def main():
 
     t0 = datetime.now()
     res_acc = {d: {} for d in ["signed", "abs"]}
-    for d in ["signed", "abs"]:
+    diffs = ["signed"] if args.flip_train_order else ["signed", "abs"]
+    flip_seed = 999 if args.flip_train_order else None
+    for d in diffs:
         rows = Parallel(n_jobs=args.jobs)(
             delayed(task)(d, int(l), int(k), folds[k][2], folds[k][3],
-                          E["F_resid"], E["y"], E["w"], args.tol)
+                          E["F_resid"], E["y"], E["w"], args.tol, flip_seed)
             for l in layers for k in range(len(folds))
         )
         for d_, layer, fold, acc in rows:
             res_acc[d_][(layer, fold)] = acc
-        print(f"  residual {d}: {datetime.now() - t0}", flush=True)
+        print(f"  residual {d}"
+              f"{' (order-flipped)' if args.flip_train_order else ''}: "
+              f"{datetime.now() - t0}", flush=True)
 
     perm_acc = {}
-    if not args.skip_permutation:
+    if not args.skip_permutation and not args.flip_train_order:
         rows = Parallel(n_jobs=args.jobs)(
             delayed(task_permutation)(int(l), int(k), folds[k][2], folds[k][3],
                                       E["F_resid"], E["y"], 12345)
@@ -111,7 +127,12 @@ def main():
                       "inner 5-fold, sample_weight 2.0:1.0)",
         "chance": 0.5,
     }, "signed": {}, "abs": {}, "permutation": {}}
-    for d in ["signed", "abs"]:
+    if args.flip_train_order:
+        out["metadata"]["order_flipped"] = True
+        out["metadata"]["features"] = ("signed differences with a random half "
+                                       "of the TRAINING pairs negated per fold "
+                                       "(subtraction-order randomization)")
+    for d in diffs:
         for l in layers:
             accs = fold_accs(res_acc[d], l)
             t, p = stats.ttest_1samp(accs, 0.5, alternative="greater")
@@ -130,11 +151,18 @@ def main():
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
 
-    print("\nresidual stream mean acc by layer (signed / abs):")
+    print("\nresidual stream mean acc by layer (signed"
+          f"{' order-flipped' if args.flip_train_order else ''}"
+          f"{' / abs' if not args.flip_train_order else ''}):")
     for l in layers:
-        s_, a_ = out["signed"][str(l)], out["abs"][str(l)]
-        print(f"  layer {int(l):>2}: {s_['mean']:.1%} / {a_['mean']:.1%} "
-              f"(signed p_bonf={s_['p_bonferroni']:.2e})")
+        s_ = out["signed"][str(l)]
+        line = (f"  layer {int(l):>2}: {s_['mean']:.1%} "
+                f"(p_bonf={s_['p_bonferroni']:.2e})")
+        if not args.flip_train_order:
+            a_ = out["abs"][str(l)]
+            line = (f"  layer {int(l):>2}: {s_['mean']:.1%} / {a_['mean']:.1%} "
+                    f"(signed p_bonf={s_['p_bonferroni']:.2e})")
+        print(line)
     if perm_acc:
         print(f"permutation control grand mean: {out['permutation']['grand_mean']:.1%}")
 
@@ -158,10 +186,12 @@ def make_figure(out, layers, figpath):
                 textcoords="offset points", color=pc.INK_SEC, fontsize=8, va="bottom")
     ax.plot(ls, [out["signed"][str(l)]["mean"] for l in ls],
             color=pc.BLUE, linewidth=2, marker="o", markersize=3,
-            label="signed difference", zorder=3)
-    ax.plot(ls, [out["abs"][str(l)]["mean"] for l in ls],
-            color=pc.ORANGE, linewidth=2, marker="o", markersize=3,
-            label="absolute difference", zorder=3)
+            label=("signed, order-flipped" if out["metadata"].get("order_flipped")
+                   else "signed difference"), zorder=3)
+    if out["abs"]:
+        ax.plot(ls, [out["abs"][str(l)]["mean"] for l in ls],
+                color=pc.ORANGE, linewidth=2, marker="o", markersize=3,
+                label="absolute difference", zorder=3)
     if out["permutation"].get("mean_per_layer_fixedC"):
         pm = out["permutation"]["mean_per_layer_fixedC"]
         ax.plot(ls, [pm[str(l)] for l in ls], color=pc.AQUA, linewidth=2,
