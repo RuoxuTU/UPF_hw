@@ -9,7 +9,7 @@ All scripts auto-detect the device (CUDA if available) and accept
 #    regenerate anytime): 50 sets x (4 types x 2 roles) = 400 sentences
 python src/generate_stimuli.py
 
-# 1. unit normalization stats on the COCA corpus (5000 sentences default;
+# 1. unit normalization stats on the COCA corpus (1,000 sentences sampled,
 #    rogue-dimension control, Denning-style; batched, GPU-friendly,
 #    embedding output skipped; also collects attention-head stats)
 #    NOTE: recompute on the server; the local data/rdc_unit_stats.npz is a

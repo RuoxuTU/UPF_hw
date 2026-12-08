@@ -107,7 +107,8 @@ model; at the final token (the period) we record (i) the residual-stream
 hidden state of all 28 layers (1536-d) and (ii) each attention head's
 output (input to the layer's $o_\mathrm{proj}$, reshaped to 12 heads
 $\times$ 128-d, i.e., 336 heads). Activations are z-scored per dimension
-with means/SDs estimated on 5{,}000 COCA sentences (rogue-dimension
+with means/SDs estimated on 1{,}000 sampled COCA sentences
+(888 kept after length filtering; rogue-dimension
 control; Timkey \& van Schijndel 2021).
 
 \textbf{Features.} For each pair $(S_1, S_2)$ we use the \emph{signed}
