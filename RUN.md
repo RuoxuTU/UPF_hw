@@ -14,7 +14,7 @@ python src/generate_stimuli.py
 #    embedding output skipped; also collects attention-head stats)
 #    NOTE: recompute on the server; the local data/rdc_unit_stats.npz is a
 #    1000-sentence pilot version
-python src/representation_similarity_analysis/rogue_dimension_control.py --device cuda
+python src/rogue_dimension_control.py --device cuda
 #    -> data/rdc_unit_stats.npz + Qwen-Qwen2.5-1.5B_unit_means/sds.tsv
 
 # 2. behavioural check: all 4 sentence types, 400 checks
@@ -26,12 +26,15 @@ python src/behavioural_check.py --device cuda
 python src/extract_representations.py --device cuda
 #    -> data/representations.npz (~230 MB, gitignored)
 
-# 4. H2/H3: role-pair decoding with 20 joint OOD folds (4 held-out
-#    sentence types x 5 vocab folds), LogisticRegressionCV, signed AND
-#    absolute difference features, shuffled-label permutation control
-python src/analysis_h2h3.py --jobs -1
-#    -> results/h2h3_results.json + results/figures/h2_residual.png,
-#       h2_heads.png, h3_head_vs_residual.png
+# 4a. residual-stream probe: signed vs absolute differences + permutation
+python src/residual_probe.py --jobs -1
+#    -> results/residual_probe_results.json + results/figures/residual_probe.png
+
+# 4b. head-output probe + best-head-vs-residual comparison (--skip-heads-abs
+#     halves the runtime; absolute features are at chance anyway)
+python src/head_probe.py --jobs -1
+#    -> results/head_probe_results.json + results/figures/head_probe_heatmap.png,
+#       head_vs_residual.png
 ```
 
 Steps 1-3 need the model (GPU; ~10-20 min total on a 96GB card — batch 64
@@ -47,7 +50,8 @@ Notes:
 - First run downloads `Qwen/Qwen2.5-1.5B` (~3 GB) to the HF cache
   (`HF_HOME` to relocate).
 - Smoke tests: `--limit` (behavioural: sets; extraction: sentences),
-  `analysis_h2h3.py --layers 0,13,27 --limit-heads 3 --limit-folds 4`.
+  `residual_probe.py --layers 0,13,27 --limit-folds 4` and
+  `head_probe.py --layers 0,13,27 --limit-heads 3 --limit-folds 4`.
 - Reproducibility: stimuli generation deterministic (SEED=0); unit-stat
   corpus sampling SEED=0; extraction `torch.manual_seed(0)`; classifier
   and inner-CV seeds fixed (random_state=0). GPU float32 forwards may
