@@ -1,15 +1,14 @@
 """Per-unit normalization statistics on an external corpus (rogue-dimension
-control), following Denning et al.'s design (their script of the same name).
+control), following Denning et al.'s design.
 
-Hidden-unit activations are z-scored with means/SDs estimated on 5,000
-sentences from an external corpus (COCA), NOT on the experimental stimuli -
-this controls "rogue dimensions" (units with extreme activations that distort
+Hidden-unit activations are z-scored with means/SDs estimated on 1,000
+sentences from an external corpus (COCA) - this controls "rogue dimensions" (units with extreme activations that distort
 cosine geometry) without washing out stimulus-driven variance (Timkey & van
 Schijndel 2021).
 
-Differences from the Denning original (adapted for Qwen2.5-1.5B on GPU):
+Differences from the Denning original:
   - batched forward passes (padding + attention-mask weighting) instead of
-    5,000 single-sentence passes; batch size is a CLI argument;
+    1,000 single-sentence passes; batch size is a CLI argument;
   - statistics are accumulated incrementally (sum / sum-of-squares), so the
     full activation tensor is never materialized (the original cat
     would need ~18 GB for Qwen's 1536 hidden units);
@@ -27,7 +26,7 @@ Outputs (data/):
 
 Usage:
   python src/representation_similarity_analysis/normalization_activation_getter.py
-  python src/representation_similarity_analysis/normalization_activation_getter.py --batch-size 128 --device cuda
+  python src/representation_similarity_analysis/normalization_activation_getter.py --batch-size 16 --device cuda
 """
 
 import argparse
@@ -41,13 +40,13 @@ import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+HERE = Path(__file__).resolve().parent  # src/
+ROOT = HERE.parents[0]  # repo root
 CORPUS = ROOT / "data" / "coca_test_from_r.csv"
 OUT_NPZ = ROOT / "data" / "rdc_unit_stats.npz"
 MODEL_NAME = "Qwen/Qwen2.5-1.5B"
 SEED = 0
-N_SENTENCES = 5000
+N_SENTENCES = 1000
 MAX_TOKENS = 512
 
 
@@ -63,7 +62,7 @@ def main():
     ap.add_argument("--out", default=str(OUT_NPZ))
     ap.add_argument("--model", default=MODEL_NAME)
     ap.add_argument("--device", default=None)
-    ap.add_argument("--batch-size", type=int, default=64)
+    ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--n-sentences", type=int, default=N_SENTENCES)
     args = ap.parse_args()
 

@@ -1,0 +1,40 @@
+OK   Alice likes Bob.       Who likes the other person?  expected=Alice predicted=Alice
+OK   Bob likes Alice.       Who likes the other person?  expected=Bob   predicted=Bob
+OK   Alice hates Bob.       Who hates the other person?  expected=Alice predicted=Alice
+OK   Bob hates Alice.       Who hates the other person?  expected=Bob   predicted=Bob
+OK   Alice helps Bob.       Who helps the other person?  expected=Alice predicted=Alice
+OK   Bob helps Alice.       Who helps the other person?  expected=Bob   predicted=Bob
+OK   Alice likes Mary.      Who likes the other person?  expected=Alice predicted=Alice
+OK   Mary likes Alice.      Who likes the other person?  expected=Mary  predicted=Mary
+OK   Alice hates Mary.      Who hates the other person?  expected=Alice predicted=Alice
+OK   Mary hates Alice.      Who hates the other person?  expected=Mary  predicted=Mary
+OK   Alice helps Mary.      Who helps the other person?  expected=Alice predicted=Alice
+OK   Mary helps Alice.      Who helps the other person?  expected=Mary  predicted=Mary
+OK   Alice likes John.      Who likes the other person?  expected=Alice predicted=Alice
+OK   John likes Alice.      Who likes the other person?  expected=John  predicted=John
+OK   Alice hates John.      Who hates the other person?  expected=Alice predicted=Alice
+OK   John hates Alice.      Who hates the other person?  expected=John  predicted=John
+OK   Alice helps John.      Who helps the other person?  expected=Alice predicted=Alice
+OK   John helps Alice.      Who helps the other person?  expected=John  predicted=John
+OK   Bob likes Mary.        Who likes the other person?  expected=Bob   predicted=Bob
+OK   Mary likes Bob.        Who likes the other person?  expected=Mary  predicted=Mary
+OK   Bob hates Mary.        Who hates the other person?  expected=Bob   predicted=Bob
+OK   Mary hates Bob.        Who hates the other person?  expected=Mary  predicted=Mary
+OK   Bob helps Mary.        Who helps the other person?  expected=Bob   predicted=Bob
+OK   Mary helps Bob.        Who helps the other person?  expected=Mary  predicted=Mary
+OK   Bob likes John.        Who likes the other person?  expected=Bob   predicted=Bob
+OK   John likes Bob.        Who likes the other person?  expected=John  predicted=John
+OK   Bob hates John.        Who hates the other person?  expected=Bob   predicted=Bob
+OK   John hates Bob.        Who hates the other person?  expected=John  predicted=John
+OK   Bob helps John.        Who helps the other person?  expected=Bob   predicted=Bob
+OK   John helps Bob.        Who helps the other person?  expected=John  predicted=John
+OK   Mary likes John.       Who likes the other person?  expected=Mary  predicted=Mary
+OK   John likes Mary.       Who likes the other person?  expected=John  predicted=John
+OK   Mary hates John.       Who hates the other person?  expected=Mary  predicted=Mary
+OK   John hates Mary.       Who hates the other person?  expected=John  predicted=John
+OK   Mary helps John.       Who helps the other person?  expected=Mary  predicted=Mary
+OK   John helps Mary.       Who helps the other person?  expected=John  predicted=John
+
+SUMMARY (chance accuracy per question: 50%)
+accuracy: 36/36 = 100.0%
+minimal pairs with both answers correct: 18/18

@@ -28,5 +28,6 @@ venv/
 *.out
 *.synctex.gz
 
-# Reference material (large, downloaded from OSF; user moves it away before pushes)
+# Reference material (large, downloaded from OSF)
 denning_code/
+z_denning_code/
