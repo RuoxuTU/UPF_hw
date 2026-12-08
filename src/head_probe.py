@@ -36,20 +36,30 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 
-import probe_common as pc
+import utils as pc
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "results" / "head_probe_results.json"
 DEFAULT_FIGDIR = ROOT / "results" / "figures"
 
 
-def task_heads(diff_type, layer, fold_k, tr_idx, te_idx, F, y, w, tol):
+def task_heads(diff_type, layer, fold_k, tr_idx, te_idx, F, y, w, tol, flip_seed=None):
     accs = []
+    if diff_type == "abs":
+        flip_seed = None  # abs is order-invariant; flips do nothing
+    rng = np.random.default_rng(flip_seed + fold_k) if flip_seed is not None else None
     for h in range(F.shape[2]):
         ftr = F[tr_idx, layer, h]
         fte = F[te_idx, layer, h]
         if diff_type == "abs":
             ftr, fte = np.abs(ftr), np.abs(fte)
+        elif rng is not None:
+            # order-randomization control: negate a random half of the
+            # TRAINING pairs' signed features (unconstrained subtraction
+            # order); test features are untouched
+            flip = rng.random(len(tr_idx)) < 0.5
+            ftr = ftr.copy()
+            ftr[flip] = -ftr[flip]
         accs.append(pc.fit_logregcv(ftr, y[tr_idx], w[tr_idx], fte, y[te_idx], tol=tol))
     return diff_type, layer, fold_k, accs
 
@@ -74,6 +84,10 @@ def main():
     ap.add_argument("--skip-heads-abs", action="store_true",
                     help="skip the slow absolute-difference head probes")
     ap.add_argument("--tol", type=float, default=1e-4)
+    ap.add_argument("--flip-train-order", action="store_true",
+                    help="order-randomization control: negate a random half "
+                         "of the training pairs' signed features per fold "
+                         "(signed heads only; H3 comparison skipped)")
     args = ap.parse_args()
 
     E = pc.load_experiment(args.data, args.reps, args.unit_stats)
@@ -86,30 +100,36 @@ def main():
           flush=True)
 
     t0 = datetime.now()
+    diffs = ["signed"] if args.flip_train_order else ["signed", "abs"]
+    flip_seed = 999 if args.flip_train_order else None
     head_acc = {d: {} for d in ["signed", "abs"]}
-    for d in ["signed", "abs"]:
+    for d in diffs:
         if d == "abs" and args.skip_heads_abs:
             print("  heads abs: skipped (--skip-heads-abs)", flush=True)
             continue
         rows = Parallel(n_jobs=args.jobs)(
             delayed(task_heads)(d, int(l), int(k), folds[k][2], folds[k][3],
-                                E["F_head"], E["y"], E["w"], args.tol)
+                                E["F_head"], E["y"], E["w"], args.tol, flip_seed)
             for l in layers for k in range(len(folds))
         )
         for d_, layer, fold, accs in rows:
             head_acc[d_][(layer, fold)] = accs
-        print(f"  heads {d}: {datetime.now() - t0}", flush=True)
+        print(f"  heads {d}"
+              f"{' (order-flipped)' if args.flip_train_order else ''}: "
+              f"{datetime.now() - t0}", flush=True)
 
-    # same-layer residual signed probe for the H3 comparison
+    # same-layer residual signed probe for the H3 comparison (skipped in the
+    # order-flip control: H3 needs the un-flipped protocol)
     resid_acc = {}
-    rows = Parallel(n_jobs=args.jobs)(
-        delayed(task_residual_signed)(int(l), int(k), folds[k][2], folds[k][3],
-                                      E["F_resid"], E["y"], E["w"], args.tol)
-        for l in layers for k in range(len(folds))
-    )
-    for layer, fold, acc in rows:
-        resid_acc[(layer, fold)] = acc
-    print(f"  residual signed (for comparison): {datetime.now() - t0}", flush=True)
+    if not args.flip_train_order:
+        rows = Parallel(n_jobs=args.jobs)(
+            delayed(task_residual_signed)(int(l), int(k), folds[k][2], folds[k][3],
+                                          E["F_resid"], E["y"], E["w"], args.tol)
+            for l in layers for k in range(len(folds))
+        )
+        for layer, fold, acc in rows:
+            resid_acc[(layer, fold)] = acc
+        print(f"  residual signed (for comparison): {datetime.now() - t0}", flush=True)
 
     def fold_accs(acc_dict, layer):
         return np.array([acc_dict[(int(layer), k)] for k in range(len(folds))])
@@ -131,24 +151,25 @@ def main():
 
     best = max(head_stats["signed"], key=lambda k: head_stats["signed"][k]["mean"])
     h3 = {}
-    for l in layers:
-        resid_fold = fold_accs(resid_acc, l)
-        ranked = sorted(heads, key=lambda h: head_stats["signed"][(int(l), h)]["mean"],
-                        reverse=True)
-        top1 = np.array([head_acc["signed"][(int(l), k)][ranked[0]]
-                         for k in range(n_folds)])
-        top3 = np.array([np.mean([head_acc["signed"][(int(l), k)][h]
-                                  for h in ranked[:3]]) for k in range(n_folds)])
-        w1, p1 = stats.wilcoxon(top1 - resid_fold, alternative="greater")
-        w3, p3 = stats.wilcoxon(top3 - resid_fold, alternative="greater")
-        h3[str(l)] = {
-            "residual_mean": float(resid_fold.mean()),
-            "top1_head_mean": float(top1.mean()),
-            "top3_head_mean": float(top3.mean()),
-            "top1_head_id": ranked[0],
-            "wilcoxon_top1_vs_resid_p": float(p1),
-            "wilcoxon_top3_vs_resid_p": float(p3),
-        }
+    if not args.flip_train_order:
+        for l in layers:
+            resid_fold = fold_accs(resid_acc, l)
+            ranked = sorted(heads, key=lambda h: head_stats["signed"][(int(l), h)]["mean"],
+                            reverse=True)
+            top1 = np.array([head_acc["signed"][(int(l), k)][ranked[0]]
+                             for k in range(n_folds)])
+            top3 = np.array([np.mean([head_acc["signed"][(int(l), k)][h]
+                                      for h in ranked[:3]]) for k in range(n_folds)])
+            w1, p1 = stats.wilcoxon(top1 - resid_fold, alternative="greater")
+            w3, p3 = stats.wilcoxon(top3 - resid_fold, alternative="greater")
+            h3[str(l)] = {
+                "residual_mean": float(resid_fold.mean()),
+                "top1_head_mean": float(top1.mean()),
+                "top3_head_mean": float(top3.mean()),
+                "top1_head_id": ranked[0],
+                "wilcoxon_top1_vs_resid_p": float(p1),
+                "wilcoxon_top3_vs_resid_p": float(p3),
+            }
 
     out = {"metadata": {
         "created": datetime.now().isoformat(timespec="seconds"),
@@ -160,6 +181,11 @@ def main():
         "classifier": "LogisticRegressionCV (same protocol as residual_probe)",
         "chance": 0.5,
     }, "heads": {}, "best_head_signed": {}, "h3": h3}
+    if args.flip_train_order:
+        out["metadata"]["order_flipped"] = True
+        out["metadata"]["features"] = ("signed differences with a random half "
+                                       "of the TRAINING pairs negated per fold "
+                                       "(subtraction-order randomization)")
     for d in ["signed", "abs"]:
         out["heads"][d] = {f"{l},{h}": head_stats[d][(l, h)]
                            for l, h in head_stats[d]}
@@ -171,19 +197,23 @@ def main():
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
 
-    print(f"\nbest head (signed): layer {best[0]}, head {best[1]}, "
+    print(f"\nbest head (signed"
+          f"{' order-flipped' if args.flip_train_order else ''}): "
+          f"layer {best[0]}, head {best[1]}, "
           f"acc {head_stats['signed'][best]['mean']:.1%} "
           f"(p_bonf={head_stats['signed'][best]['p_bonferroni']:.2e})")
-    print("H3 (top-1 head vs same-layer residual, signed):")
-    for l in layers:
-        h = h3[str(l)]
-        print(f"  layer {int(l):>2}: head {h['top1_head_mean']:.1%} vs resid "
-              f"{h['residual_mean']:.1%} (p={h['wilcoxon_top1_vs_resid_p']:.3f})")
+    if h3:
+        print("H3 (top-1 head vs same-layer residual, signed):")
+        for l in layers:
+            h = h3[str(l)]
+            print(f"  layer {int(l):>2}: head {h['top1_head_mean']:.1%} vs resid "
+                  f"{h['residual_mean']:.1%} (p={h['wilcoxon_top1_vs_resid_p']:.3f})")
 
-    make_figures(out, head_stats, layers, len(heads), args.figdir)
+    make_figures(out, head_stats, layers, len(heads), args.figdir,
+                 skip_h3=args.flip_train_order)
 
 
-def make_figures(out, head_stats, layers, n_heads, figdir):
+def make_figures(out, head_stats, layers, n_heads, figdir, skip_h3=False):
     plt.rcParams.update({
         "font.family": "sans-serif",
         "font.sans-serif": ["system-ui", "-apple-system", "Segoe UI", "DejaVu Sans"],
@@ -221,32 +251,36 @@ def make_figures(out, head_stats, layers, n_heads, figdir):
     cbar.outline.set_edgecolor(pc.BASE)
     fig.text(0.99, 0.01, "lightest = chance (50%)", color=pc.INK_SEC, fontsize=7, ha="right")
     fig.tight_layout()
-    p1 = Path(figdir) / "head_probe_heatmap.png"
+    p1 = Path(figdir) / ("head_probe_flipped_heatmap.png" if skip_h3
+                         else "head_probe_heatmap.png")
     p1.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(p1, dpi=200)
     plt.close(fig)
 
-    # head vs residual per layer
-    fig, ax = plt.subplots(figsize=(7, 3.2))
-    ax.axhline(0.5, color=pc.INK_SEC, linestyle="--", linewidth=1, zorder=1)
-    ax.plot(ls, [out["h3"][str(l)]["top1_head_mean"] for l in ls],
-            color=pc.ORANGE, linewidth=2, marker="o", markersize=3,
-            label="best head (128-d)", zorder=3)
-    ax.plot(ls, [out["h3"][str(l)]["residual_mean"] for l in ls],
-            color=pc.BLUE, linewidth=2, marker="o", markersize=3,
-            label="same-layer residual (1536-d)", zorder=3)
-    ax.set_xlabel("layer")
-    ax.set_ylabel("decoding accuracy")
-    ax.set_ylim(0, 1.0)
-    ax.set_xticks(list(range(0, max(ls) + 1, 4)))
-    ax.legend(frameon=False, loc="lower left", fontsize=8)
-    for spine in ("top", "right"):
-        ax.spines[spine].set_visible(False)
-    fig.tight_layout()
-    p2 = Path(figdir) / "head_vs_residual.png"
-    fig.savefig(p2, dpi=200)
-    plt.close(fig)
-    print(f"Wrote figures to {p1} and {p2}")
+    if not skip_h3:
+        # head vs residual per layer
+        fig, ax = plt.subplots(figsize=(7, 3.2))
+        ax.axhline(0.5, color=pc.INK_SEC, linestyle="--", linewidth=1, zorder=1)
+        ax.plot(ls, [out["h3"][str(l)]["top1_head_mean"] for l in ls],
+                color=pc.ORANGE, linewidth=2, marker="o", markersize=3,
+                label="best head (128-d)", zorder=3)
+        ax.plot(ls, [out["h3"][str(l)]["residual_mean"] for l in ls],
+                color=pc.BLUE, linewidth=2, marker="o", markersize=3,
+                label="same-layer residual (1536-d)", zorder=3)
+        ax.set_xlabel("layer")
+        ax.set_ylabel("decoding accuracy")
+        ax.set_ylim(0, 1.0)
+        ax.set_xticks(list(range(0, max(ls) + 1, 4)))
+        ax.legend(frameon=False, loc="lower left", fontsize=8)
+        for spine in ("top", "right"):
+            ax.spines[spine].set_visible(False)
+        fig.tight_layout()
+        p2 = Path(figdir) / "head_vs_residual.png"
+        fig.savefig(p2, dpi=200)
+        plt.close(fig)
+        print(f"Wrote figures to {p1} and {p2}")
+    else:
+        print(f"Wrote figure to {p1} (H3 figure skipped in flip mode)")
 
 
 if __name__ == "__main__":

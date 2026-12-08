@@ -196,6 +196,16 @@ def make_figure(out, layers, figpath):
         pm = out["permutation"]["mean_per_layer_fixedC"]
         ax.plot(ls, [pm[str(l)] for l in ls], color=pc.AQUA, linewidth=2,
                 marker="o", markersize=3, label="shuffled labels", zorder=3)
+    # overlay the order-flip control line (only for the canonical figure,
+    # and only if the control has been run)
+    flipped_path = ROOT / "results" / "residual_probe_flipped.json"
+    if not out["metadata"].get("order_flipped") and flipped_path.exists():
+        with open(flipped_path, encoding="utf-8") as f:
+            flipped = json.load(f)
+        if flipped.get("signed"):
+            ax.plot(ls, [flipped["signed"][str(l)]["mean"] for l in ls],
+                    color=pc.OCHRE, linewidth=2, marker="o", markersize=3,
+                    label="order-flipped", zorder=3)
     ax.set_xlabel("layer")
     ax.set_ylabel("role-pair decoding accuracy")
     ax.set_ylim(0, 1.0)
