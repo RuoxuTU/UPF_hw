@@ -242,10 +242,14 @@ def main():
 
     if head_acc["abs"]:
         hs_abs = head_stats(head_acc["abs"], layers, heads, n_folds)
+        best_abs = max(hs_abs, key=lambda k: hs_abs[k]["mean"])
         out_abs = {"metadata": base_metadata(
                        E, n_folds,
                        "absolute differences of head outputs, COCA z-scored"),
-                   "heads": {f"{l},{h}": hs_abs[(l, h)] for l, h in hs_abs}}
+                   "heads": {f"{l},{h}": hs_abs[(l, h)] for l, h in hs_abs},
+                   "best_head_abs": {"layer": best_abs[0], "head": best_abs[1],
+                                     "mean": hs_abs[best_abs]["mean"],
+                                     "p_bonferroni": hs_abs[best_abs]["p_bonferroni"]}}
         with open(out_dir / "heads_abs.json", "w", encoding="utf-8") as f:
             json.dump(out_abs, f, indent=2)
 
