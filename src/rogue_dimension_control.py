@@ -25,8 +25,8 @@ Outputs (data/):
   Qwen2.5-1.5B_unit_sds.tsv          residual SDs only
 
 Usage:
-  python src/representation_similarity_analysis/normalization_activation_getter.py
-  python src/representation_similarity_analysis/normalization_activation_getter.py --batch-size 16 --device cuda
+  python src/rogue_dimension_control.py
+  python src/rogue_dimension_control.py --batch-size 16 --device cuda
 """
 
 import argparse
