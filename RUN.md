@@ -9,9 +9,7 @@ All scripts auto-detect the device (CUDA if available) and accept
 #    regenerate anytime): 50 sets x (4 types x 2 roles) = 400 sentences
 python src/generate_stimuli.py
 
-# 1. unit normalization stats on the COCA corpus (1,000 sentences sampled,
-#    rogue-dimension control, Denning-style; batched, GPU-friendly,
-#    embedding output skipped; also collects attention-head stats)
+# 1. unit normalization stats on the COCA corpus
 #    NOTE: recompute on the server; the local data/rdc_unit_stats.npz is a
 #    1000-sentence pilot version
 python src/rogue_dimension_control.py --device cuda
@@ -26,26 +24,14 @@ python src/behavioural_check.py --device cuda
 python src/extract_representations.py --device cuda
 #    -> data/representations.npz (~230 MB, gitignored)
 
-# 4a. residual-stream probe: signed vs absolute differences + permutation.
-#     Run from src/ so the utils module is importable in the joblib workers.
-#     Controls (recommended):
-#       python residual_probe.py --jobs -1 --flip-train-order \
-#           --out ../results/residual_probe_flipped.json
-#       (random half of training pairs negated; observed 45-52%)
-#       python residual_probe.py --centered-abs --jobs -1 \
-#           --out ../results/residual_probe_centered_abs.json
-#       (syntax-mean-centered abs diff, leak-safe; observed 43-51%)
-#       python head_probe.py --centered-abs --jobs -1 \
-#           --out ../results/head_probe_centered_abs.json
-#       (same on heads; observed mean 49.3%, best 56.7%)
-cd src
-python residual_probe.py --jobs -1
-#    -> ../results/residual_probe_results.json + ../results/figures/residual_probe.png
+# 4a. residual-stream probe: signed vs absolute differences + permutation
+python src/residual_probe.py --jobs -1
+#    -> results/residual_probe_results.json + results/figures/residual_probe.png
 
 # 4b. head-output probe + best-head-vs-residual comparison (--skip-heads-abs
 #     halves the runtime; absolute features are at chance anyway)
-python head_probe.py --jobs -1
-#    -> ../results/head_probe_results.json + ../results/figures/head_probe_heatmap.png,
+python src/head_probe.py --jobs -1
+#    -> results/head_probe_results.json + results/figures/head_probe_heatmap.png,
 #       head_vs_residual.png
 ```
 

@@ -1,25 +1,27 @@
-"""Attention-head-output role-pair decoding and head-vs-residual comparison
-(design v2).
+"""Attention-head-output role-pair decoding (design v2).
 
 Probes each attention head's sentence-final OUTPUT vector (128-d, 12 heads
 x 28 layers, the o_proj input) for whether a sentence PAIR shares or swaps
 its agent/patient assignment, with 20 joint OOD folds (unseen sentence
-type x unseen vocabulary). Features: SIGNED differences (main) and
-ABSOLUTE differences (comparison) of COCA z-scored head outputs.
-Classifier: LogisticRegressionCV (inner 5-fold C search), the same
-protocol as residual_probe.py so 128-d heads and the 1536-d residual are
-treated fairly.
+type x unseen vocabulary). Classifier: LogisticRegressionCV (inner 5-fold
+C search, 2.0:1.0 shortcut-locking sample weights) - the same protocol as
+residual_probe.py.
 
-Also reruns the residual-stream signed probe (cheap) to compare, per
-layer, the best head against the same-layer residual (paired Wilcoxon
-over folds).
+Difference types, each stored in its own JSON (results/):
+  - standard run:        heads_signed.json (also carries the H3
+                         head-vs-residual comparison and best-head summary)
+                         and heads_abs.json (MAIN result)
+  - --flip-train-order:  heads_flipped.json (order-randomization control)
+  - --centered-abs:      heads_centered.json (syntax-mean-centered abs)
 
-Outputs: results/head_probe_results.json + figures/head_probe_heatmap.png
-and figures/head_vs_residual.png.
+Figures are generated separately from these JSONs by
+src/make_result_figures.py (head_heatmap_{signed,abs,flipped,centered}.png,
+head_vs_residual.png).
 
 Usage:
-    python src/head_probe.py --jobs -1          # full run
-    python src/head_probe.py --layers 0,13,27 --limit-heads 3 --limit-folds 4 --jobs 1
+    python src/head_probe.py --jobs -1            # standard run
+    python src/head_probe.py --flip-train-order --jobs -1
+    python src/head_probe.py --centered-abs --jobs -1
 """
 
 import argparse
@@ -31,19 +33,14 @@ import numpy as np
 from joblib import Parallel, delayed
 from scipy import stats
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
-
 import utils as pc
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_OUT = ROOT / "results" / "head_probe_results.json"
-DEFAULT_FIGDIR = ROOT / "results" / "figures"
+OUT_DIR = ROOT / "results"
 
 
-def task_heads(diff_type, layer, fold_k, tr_idx, te_idx, F, y, w, tol, flip_seed=None):
+def task_heads(diff_type, layer, fold_k, tr_idx, te_idx, F, y, w, tol,
+               flip_seed=None):
     accs = []
     if diff_type == "abs":
         flip_seed = None  # abs is order-invariant; flips do nothing
@@ -89,13 +86,38 @@ def task_centered_heads(layer, fold_k, tr_idx, te_idx, pairs_idx, stypes,
     return layer, fold_k, accs
 
 
+def head_stats(acc, layers, heads, n_folds):
+    n_head_tests = len(layers) * len(heads)
+    out = {}
+    for l in layers:
+        for h in heads:
+            accs = np.array([acc[(int(l), k)][h] for k in range(n_folds)])
+            t, p = stats.ttest_1samp(accs, 0.5, alternative="greater")
+            out[(int(l), h)] = {
+                "mean": float(accs.mean()), "t": float(t), "p": float(p),
+                "p_bonferroni": min(1.0, float(p) * n_head_tests),
+            }
+    return out
+
+
+def base_metadata(E, n_folds, features):
+    return {
+        "created": datetime.now().isoformat(timespec="seconds"),
+        "model": str(E["statsf"]["model"]),
+        "n_pairs": E["n_pairs"], "n_folds": n_folds,
+        "cv": "20 joint folds (4 held-out sentence types x 5 vocab folds)",
+        "features": features,
+        "classifier": "LogisticRegressionCV (same protocol as residual_probe)",
+        "chance": 0.5,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data", default=str(pc.DEFAULT_DATA))
     ap.add_argument("--reps", default=str(pc.DEFAULT_REPS))
     ap.add_argument("--unit-stats", default=str(pc.DEFAULT_STATS))
-    ap.add_argument("--out", default=str(DEFAULT_OUT))
-    ap.add_argument("--figdir", default=str(DEFAULT_FIGDIR))
+    ap.add_argument("--out-dir", default=str(OUT_DIR))
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--layers", default=None, help="comma list (smoke tests)")
     ap.add_argument("--limit-heads", type=int, default=None)
@@ -118,14 +140,59 @@ def main():
         np.array([int(s) for s in args.layers.split(",")])
     heads = range(E["n_heads"] if args.limit_heads is None else args.limit_heads)
     folds = E["folds"][: args.limit_folds] if args.limit_folds else E["folds"]
-    print(f"pairs: {E['n_pairs']}; folds: {len(folds)}; "
-          f"heads: {E['n_heads'] if args.limit_heads is None else args.limit_heads}",
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    print(f"pairs: {E['n_pairs']}; folds: {len(folds)}; heads: {len(heads)}",
           flush=True)
 
+    # ---------- centered-abs mode ------------------------------------------
     if args.centered_abs:
-        run_centered_abs_heads(E, layers, folds, heads, args)
+        pairs_idx = E["pairs"][:, :2].astype(int)
+        stypes = np.array(E["sent_types"])
+        zhead = E["zhead"]
+        sent_sets = np.array(E["sent_set_ids"])
+        t0 = datetime.now()
+        fold_means = {}
+        for k, (t_hold, v, tr_idx, te_idx) in enumerate(folds):
+            in_train_vocab = ~((sent_sets // 10) == v)
+            m = {}
+            for t in pc.SENT_TYPES:
+                idx = np.nonzero(in_train_vocab & (stypes == t))[0]
+                m[t] = zhead[idx].mean(axis=0)
+            fold_means[k] = m
+        rows = Parallel(n_jobs=args.jobs)(
+            delayed(task_centered_heads)(int(l), int(k), folds[k][2], folds[k][3],
+                                         pairs_idx, stypes, zhead, fold_means,
+                                         E["y"], E["w"], args.tol)
+            for l in layers for k in range(len(folds))
+        )
+        acc = {}
+        for layer, fold_k, accs in rows:
+            acc[(layer, fold_k)] = accs
+        print(f"  centered heads: {datetime.now() - t0}", flush=True)
+        hs = head_stats(acc, layers, heads, len(folds))
+        best = max(hs, key=lambda k: hs[k]["mean"])
+        out = {"metadata": base_metadata(
+                   E, len(folds),
+                   "absolute difference of syntax-mean-centered head outputs; "
+                   "type means estimated on the training vocab sets only "
+                   "(leak-safe)"),
+               "heads": {f"{l},{h}": hs[(l, h)] for l, h in hs},
+               "best_head_centered": {"layer": best[0], "head": best[1],
+                                      "mean": hs[best]["mean"],
+                                      "p_bonferroni": hs[best]["p_bonferroni"]}}
+        with open(out_dir / "heads_centered.json", "w", encoding="utf-8") as f:
+            json.dump(out, f, indent=2)
+        accs_all = [v["mean"] for v in hs.values()]
+        n_sig = sum(1 for v in hs.values() if v["p_bonferroni"] < 0.05)
+        print(f"\ncentered heads: mean {np.mean(accs_all):.1%}, range "
+              f"{min(accs_all):.1%}-{max(accs_all):.1%}, sig: {n_sig}/{len(hs)}")
+        print(f"best centered head: layer {best[0]}, head {best[1]}, "
+              f"acc {hs[best]['mean']:.1%} (p_bonf={hs[best]['p_bonferroni']:.2e})")
+        print(f"Wrote {out_dir / 'heads_centered.json'}")
         return
 
+    # ---------- standard / flip mode ---------------------------------------
     t0 = datetime.now()
     diffs = ["signed"] if args.flip_train_order else ["signed", "abs"]
     flip_seed = 999 if args.flip_train_order else None
@@ -145,8 +212,6 @@ def main():
               f"{' (order-flipped)' if args.flip_train_order else ''}: "
               f"{datetime.now() - t0}", flush=True)
 
-    # same-layer residual signed probe for the H3 comparison (skipped in the
-    # order-flip control: H3 needs the un-flipped protocol)
     resid_acc = {}
     if not args.flip_train_order:
         rows = Parallel(n_jobs=args.jobs)(
@@ -158,318 +223,81 @@ def main():
             resid_acc[(layer, fold)] = acc
         print(f"  residual signed (for comparison): {datetime.now() - t0}", flush=True)
 
-    def fold_accs(acc_dict, layer):
-        return np.array([acc_dict[(int(layer), k)] for k in range(len(folds))])
-
     n_folds = len(folds)
-    n_head_tests = len(layers) * len(heads)
-    head_stats = {d: {} for d in ["signed", "abs"]}
-    for d in ["signed", "abs"]:
-        if not head_acc[d]:  # e.g. --skip-heads-abs
-            continue
-        for l in layers:
-            for h in heads:
-                accs = np.array([head_acc[d][(int(l), k)][h] for k in range(n_folds)])
-                t, p = stats.ttest_1samp(accs, 0.5, alternative="greater")
-                head_stats[d][(int(l), h)] = {
-                    "mean": float(accs.mean()), "t": float(t), "p": float(p),
-                    "p_bonferroni": min(1.0, float(p) * n_head_tests),
-                }
+    hs = head_stats(head_acc["signed"], layers, heads, n_folds)
+    best = max(hs, key=lambda k: hs[k]["mean"])
 
-    best = max(head_stats["signed"], key=lambda k: head_stats["signed"][k]["mean"])
-    h3 = {}
-    if not args.flip_train_order:
-        for l in layers:
-            resid_fold = fold_accs(resid_acc, l)
-            ranked = sorted(heads, key=lambda h: head_stats["signed"][(int(l), h)]["mean"],
-                            reverse=True)
-            top1 = np.array([head_acc["signed"][(int(l), k)][ranked[0]]
-                             for k in range(n_folds)])
-            top3 = np.array([np.mean([head_acc["signed"][(int(l), k)][h]
-                                      for h in ranked[:3]]) for k in range(n_folds)])
-            w1, p1 = stats.wilcoxon(top1 - resid_fold, alternative="greater")
-            w3, p3 = stats.wilcoxon(top3 - resid_fold, alternative="greater")
-            h3[str(l)] = {
-                "residual_mean": float(resid_fold.mean()),
-                "top1_head_mean": float(top1.mean()),
-                "top3_head_mean": float(top3.mean()),
-                "top1_head_id": ranked[0],
-                "wilcoxon_top1_vs_resid_p": float(p1),
-                "wilcoxon_top3_vs_resid_p": float(p3),
-            }
-
-    out = {"metadata": {
-        "created": datetime.now().isoformat(timespec="seconds"),
-        "model": str(E["statsf"]["model"]),
-        "n_pairs": E["n_pairs"], "n_folds": n_folds,
-        "cv": "20 joint folds (4 held-out sentence types x 5 vocab folds)",
-        "features": "signed and absolute differences of head outputs, "
-                    "COCA z-scored",
-        "classifier": "LogisticRegressionCV (same protocol as residual_probe)",
-        "chance": 0.5,
-    }, "heads": {}, "best_head_signed": {}, "h3": h3}
     if args.flip_train_order:
+        out = {"metadata": base_metadata(
+                   E, n_folds,
+                   "signed differences with a random half of the TRAINING "
+                   "pairs negated per fold (subtraction-order randomization)"),
+               "heads": {f"{l},{h}": hs[(l, h)] for l, h in hs},
+               "best_head_flipped": {"layer": best[0], "head": best[1],
+                                     "mean": hs[best]["mean"],
+                                     "p_bonferroni": hs[best]["p_bonferroni"]}}
         out["metadata"]["order_flipped"] = True
-        out["metadata"]["features"] = ("signed differences with a random half "
-                                       "of the TRAINING pairs negated per fold "
-                                       "(subtraction-order randomization)")
-    for d in ["signed", "abs"]:
-        out["heads"][d] = {f"{l},{h}": head_stats[d][(l, h)]
-                           for l, h in head_stats[d]}
-    out["best_head_signed"] = {"layer": best[0], "head": best[1],
-                               "mean": head_stats["signed"][best]["mean"],
-                               "p_bonferroni": head_stats["signed"][best]["p_bonferroni"]}
+        with open(out_dir / "heads_flipped.json", "w", encoding="utf-8") as f:
+            json.dump(out, f, indent=2)
+        accs_all = [v["mean"] for v in hs.values()]
+        n_sig = sum(1 for v in hs.values() if v["p_bonferroni"] < 0.05)
+        print(f"\nflipped heads: mean {np.mean(accs_all):.1%}, range "
+              f"{min(accs_all):.1%}-{max(accs_all):.1%}, sig: {n_sig}/{len(hs)}")
+        print(f"Wrote {out_dir / 'heads_flipped.json'}")
+        return
 
-    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(out, f, indent=2)
-
-    print(f"\nbest head (signed"
-          f"{' order-flipped' if args.flip_train_order else ''}): "
-          f"layer {best[0]}, head {best[1]}, "
-          f"acc {head_stats['signed'][best]['mean']:.1%} "
-          f"(p_bonf={head_stats['signed'][best]['p_bonferroni']:.2e})")
-    if h3:
-        print("H3 (top-1 head vs same-layer residual, signed):")
-        for l in layers:
-            h = h3[str(l)]
-            print(f"  layer {int(l):>2}: head {h['top1_head_mean']:.1%} vs resid "
-                  f"{h['residual_mean']:.1%} (p={h['wilcoxon_top1_vs_resid_p']:.3f})")
-
-    make_figures(out, head_stats, layers, len(heads), args.figdir,
-                 skip_h3=args.flip_train_order)
-
-
-def run_centered_abs_heads(E, layers, folds, heads, args):
-    """Standalone centered-abs run on head outputs (own JSON + heatmap)."""
-    pairs_idx = E["pairs"][:, :2].astype(int)
-    stypes = np.array(E["sent_types"])
-    zhead = E["zhead"]
-    sent_sets = np.array(E["sent_set_ids"])
-
-    t0 = datetime.now()
-    fold_means = {}  # k -> {type: [n_layers, n_heads, head_dim]}
-    for k, (t_hold, v, tr_idx, te_idx) in enumerate(folds):
-        in_train_vocab = ~((sent_sets // 10) == v)
-        m = {}
-        for t in pc.SENT_TYPES:
-            idx = np.nonzero(in_train_vocab & (stypes == t))[0]
-            m[t] = zhead[idx].mean(axis=0)
-        fold_means[k] = m
-
-    rows = Parallel(n_jobs=args.jobs)(
-        delayed(task_centered_heads)(int(l), int(k), folds[k][2], folds[k][3],
-                                     pairs_idx, stypes, zhead, fold_means,
-                                     E["y"], E["w"], args.tol)
-        for l in layers for k in range(len(folds))
-    )
-    acc = {}
-    for layer, fold_k, accs in rows:
-        acc[(layer, fold_k)] = accs
-    print(f"  centered heads: {datetime.now() - t0}", flush=True)
-
-    n_folds = len(folds)
-    n_head_tests = len(layers) * len(heads)
-    head_stats = {}
+    # H3: top-1 head vs same-layer residual (signed)
+    h3 = {}
     for l in layers:
-        for h in heads:
-            accs = np.array([acc[(int(l), k)][h] for k in range(n_folds)])
-            t, p = stats.ttest_1samp(accs, 0.5, alternative="greater")
-            head_stats[(int(l), h)] = {
-                "mean": float(accs.mean()), "t": float(t), "p": float(p),
-                "p_bonferroni": min(1.0, float(p) * n_head_tests),
-            }
-    best = max(head_stats, key=lambda k: head_stats[k]["mean"])
-    out = {"metadata": {
-        "created": datetime.now().isoformat(timespec="seconds"),
-        "model": str(E["statsf"]["model"]),
-        "n_pairs": E["n_pairs"], "n_folds": n_folds,
-        "features": ("absolute difference of syntax-mean-centered head "
-                     "outputs; type means estimated on the training vocab "
-                     "sets only (leak-safe)"),
-        "chance": 0.5,
-    }, "heads": {f"{l},{h}": head_stats[(l, h)] for l, h in head_stats},
-        "best_head_centered": {"layer": best[0], "head": best[1],
-                               "mean": head_stats[best]["mean"],
-                               "p_bonferroni": head_stats[best]["p_bonferroni"]}}
-    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(out, f, indent=2)
+        resid_fold = np.array([resid_acc[(int(l), k)] for k in range(n_folds)])
+        ranked = sorted(heads, key=lambda h: hs[(int(l), h)]["mean"], reverse=True)
+        top1 = np.array([head_acc["signed"][(int(l), k)][ranked[0]]
+                         for k in range(n_folds)])
+        top3 = np.array([np.mean([head_acc["signed"][(int(l), k)][h]
+                                  for h in ranked[:3]]) for k in range(n_folds)])
+        w1, p1 = stats.wilcoxon(top1 - resid_fold, alternative="greater")
+        w3, p3 = stats.wilcoxon(top3 - resid_fold, alternative="greater")
+        h3[str(l)] = {
+            "residual_mean": float(resid_fold.mean()),
+            "top1_head_mean": float(top1.mean()),
+            "top3_head_mean": float(top3.mean()),
+            "top1_head_id": ranked[0],
+            "wilcoxon_top1_vs_resid_p": float(p1),
+            "wilcoxon_top3_vs_resid_p": float(p3),
+        }
 
-    accs_all = [v["mean"] for v in head_stats.values()]
-    n_sig = sum(1 for v in head_stats.values() if v["p_bonferroni"] < 0.05)
-    print(f"\ncentered heads: mean {np.mean(accs_all):.1%}, range "
-          f"{min(accs_all):.1%}-{max(accs_all):.1%}, sig: {n_sig}/{len(head_stats)}")
-    print(f"best centered head: layer {best[0]}, head {best[1]}, "
-          f"acc {head_stats[best]['mean']:.1%} "
-          f"(p_bonf={head_stats[best]['p_bonferroni']:.2e})")
+    out_signed = {"metadata": base_metadata(
+                      E, n_folds,
+                      "signed differences of head outputs, COCA z-scored"),
+                  "heads": {f"{l},{h}": hs[(l, h)] for l, h in hs},
+                  "best_head_signed": {"layer": best[0], "head": best[1],
+                                       "mean": hs[best]["mean"],
+                                       "p_bonferroni": hs[best]["p_bonferroni"]},
+                  "h3": h3}
+    with open(out_dir / "heads_signed.json", "w", encoding="utf-8") as f:
+        json.dump(out_signed, f, indent=2)
 
-    # heatmap of the centered-abs head accuracies
-    plt.rcParams.update({
-        "font.family": "sans-serif",
-        "font.sans-serif": ["system-ui", "-apple-system", "Segoe UI", "DejaVu Sans"],
-        "text.color": pc.INK, "axes.edgecolor": pc.BASE,
-        "axes.labelcolor": pc.INK_SEC, "xtick.color": pc.INK_SEC,
-        "ytick.color": pc.INK_SEC, "axes.grid": True, "grid.color": pc.GRID,
-        "grid.linewidth": 0.8, "figure.facecolor": pc.SURFACE,
-        "axes.facecolor": pc.SURFACE,
-    })
-    ls = [int(l) for l in layers]
-    mat = np.full((len(heads), len(ls)), np.nan)
-    for l in ls:
-        for h in heads:
-            if (l, h) in head_stats:
-                mat[h, ls.index(l)] = head_stats[(l, h)]["mean"]
-    cmap = LinearSegmentedColormap.from_list("blue_ramp", pc.BLUE_STEPS)
-    fig, ax = plt.subplots(figsize=(7, 3.4))
-    im = ax.imshow(mat, aspect="auto", cmap=cmap, vmin=0.5, vmax=1.0,
-                   interpolation="nearest")
-    ax.set_xticks(range(len(ls)))
-    ax.set_xticklabels([str(l) for l in ls])
-    ax.set_xlabel("layer")
-    ax.set_yticks(range(len(heads)))
-    ax.set_yticklabels([str(h) for h in range(heads)])
-    ax.set_ylabel("attention head")
-    for spine in ("top", "right", "left", "bottom"):
-        ax.spines[spine].set_visible(False)
-    ax.tick_params(length=0)
-    ax.grid(False)
-    cbar = fig.colorbar(im, ax=ax, pad=0.02)
-    cbar.set_label("centered-abs decoding accuracy", color=pc.INK_SEC, fontsize=8)
-    cbar.ax.tick_params(colors=pc.INK_SEC, labelsize=8)
-    cbar.outline.set_edgecolor(pc.BASE)
-    fig.text(0.99, 0.01, "lightest = chance (50%)", color=pc.INK_SEC, fontsize=7, ha="right")
-    fig.tight_layout()
-    p1 = Path(args.figdir) / "head_probe_centered_abs_heatmap.png"
-    p1.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(p1, dpi=200)
-    plt.close(fig)
-    print(f"Wrote figure to {p1}")
+    if head_acc["abs"]:
+        hs_abs = head_stats(head_acc["abs"], layers, heads, n_folds)
+        out_abs = {"metadata": base_metadata(
+                       E, n_folds,
+                       "absolute differences of head outputs, COCA z-scored"),
+                   "heads": {f"{l},{h}": hs_abs[(l, h)] for l, h in hs_abs}}
+        with open(out_dir / "heads_abs.json", "w", encoding="utf-8") as f:
+            json.dump(out_abs, f, indent=2)
 
-
-def make_ladder_figure(figdir):
-    """Head readout ladder: per-layer mean over the 12 heads for the four
-    readouts (signed / abs / centered-abs / order-flipped), read from the
-    committed result JSONs. Mirrors the residual-stream ladder so the two
-    components can be compared side by side."""
-    root = Path(__file__).resolve().parent.parent
-
-    def mean_per_layer(heads_dict):
-        layers = sorted({int(k.split(",")[0]) for k in heads_dict})
-        m = {l: float(np.mean([v["mean"] for k, v in heads_dict.items()
-                               if int(k.split(",")[0]) == l])) for l in layers}
-        return layers, [m[l] for l in layers]
-
-    signed = json.load(open(root / "results" / "head_probe_results.json"))
-    centered = json.load(open(root / "results" / "head_probe_centered_abs.json"))
-    flipped = json.load(open(root / "results" / "head_probe_flipped.json"))
-    ls, m_signed = mean_per_layer(signed["heads"]["signed"])
-    _, m_abs = mean_per_layer(signed["heads"]["abs"])
-    _, m_cent = mean_per_layer(centered["heads"])
-    _, m_flip = mean_per_layer(flipped["heads"]["signed"])
-
-    plt.rcParams.update({
-        "font.family": "sans-serif",
-        "font.sans-serif": ["system-ui", "-apple-system", "Segoe UI", "DejaVu Sans"],
-        "text.color": pc.INK, "axes.edgecolor": pc.BASE,
-        "axes.labelcolor": pc.INK_SEC, "xtick.color": pc.INK_SEC,
-        "ytick.color": pc.INK_SEC, "axes.grid": True, "grid.color": pc.GRID,
-        "grid.linewidth": 0.8, "figure.facecolor": pc.SURFACE,
-        "axes.facecolor": pc.SURFACE,
-    })
-    fig, ax = plt.subplots(figsize=(7, 3.2))
-    ax.axhline(0.5, color=pc.INK_SEC, linestyle="--", linewidth=1, zorder=1)
-    ax.plot(ls, m_signed, color=pc.BLUE, linewidth=2, marker="o", markersize=3,
-            label="signed difference", zorder=3)
-    ax.plot(ls, m_abs, color=pc.ORANGE, linewidth=2, marker="o", markersize=3,
-            label="absolute difference", zorder=3)
-    ax.plot(ls, m_flip, color=pc.OCHRE, linewidth=2, marker="o", markersize=3,
-            label="order-flipped", zorder=3)
-    ax.plot(ls, m_cent, color=pc.MAGENTA, linewidth=2, marker="o", markersize=3,
-            label="syntax-centered abs.", zorder=3)
-    ax.set_xlabel("layer")
-    ax.set_ylabel("decoding accuracy (mean over heads)")
-    ax.set_ylim(0, 1.0)
-    ax.set_xticks(list(range(0, max(ls) + 1, 4)))
-    ax.legend(frameon=False, loc="lower left", fontsize=7)
-    for spine in ("top", "right"):
-        ax.spines[spine].set_visible(False)
-    fig.tight_layout()
-    p = Path(figdir) / "head_readout_ladder.png"
-    p.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(p, dpi=200)
-    plt.close(fig)
-    print(f"Wrote figure to {p}")
-
-
-def make_figures(out, head_stats, layers, n_heads, figdir, skip_h3=False):
-    plt.rcParams.update({
-        "font.family": "sans-serif",
-        "font.sans-serif": ["system-ui", "-apple-system", "Segoe UI", "DejaVu Sans"],
-        "text.color": pc.INK, "axes.edgecolor": pc.BASE,
-        "axes.labelcolor": pc.INK_SEC, "xtick.color": pc.INK_SEC,
-        "ytick.color": pc.INK_SEC, "axes.grid": True, "grid.color": pc.GRID,
-        "grid.linewidth": 0.8, "figure.facecolor": pc.SURFACE,
-        "axes.facecolor": pc.SURFACE,
-    })
-    ls = [int(l) for l in layers]
-
-    # heatmap: head accuracy (signed)
-    mat = np.full((n_heads, len(ls)), np.nan)
-    for l in ls:
-        for h in range(n_heads):
-            if (l, h) in head_stats["signed"]:
-                mat[h, ls.index(l)] = head_stats["signed"][(l, h)]["mean"]
-    cmap = LinearSegmentedColormap.from_list("blue_ramp", pc.BLUE_STEPS)
-    fig, ax = plt.subplots(figsize=(7, 3.4))
-    im = ax.imshow(mat, aspect="auto", cmap=cmap, vmin=0.5, vmax=1.0,
-                   interpolation="nearest")
-    ax.set_xticks(range(len(ls)))
-    ax.set_xticklabels([str(l) for l in ls])
-    ax.set_xlabel("layer")
-    ax.set_yticks(range(n_heads))
-    ax.set_yticklabels([str(h) for h in range(n_heads)])
-    ax.set_ylabel("attention head")
-    for spine in ("top", "right", "left", "bottom"):
-        ax.spines[spine].set_visible(False)
-    ax.tick_params(length=0)
-    ax.grid(False)
-    cbar = fig.colorbar(im, ax=ax, pad=0.02)
-    cbar.set_label("role-pair decoding accuracy", color=pc.INK_SEC, fontsize=8)
-    cbar.ax.tick_params(colors=pc.INK_SEC, labelsize=8)
-    cbar.outline.set_edgecolor(pc.BASE)
-    fig.text(0.99, 0.01, "lightest = chance (50%)", color=pc.INK_SEC, fontsize=7, ha="right")
-    fig.tight_layout()
-    p1 = Path(figdir) / ("head_probe_flipped_heatmap.png" if skip_h3
-                         else "head_probe_heatmap.png")
-    p1.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(p1, dpi=200)
-    plt.close(fig)
-
-    if not skip_h3:
-        # head vs residual per layer
-        fig, ax = plt.subplots(figsize=(7, 3.2))
-        ax.axhline(0.5, color=pc.INK_SEC, linestyle="--", linewidth=1, zorder=1)
-        ax.plot(ls, [out["h3"][str(l)]["top1_head_mean"] for l in ls],
-                color=pc.ORANGE, linewidth=2, marker="o", markersize=3,
-                label="best head (128-d)", zorder=3)
-        ax.plot(ls, [out["h3"][str(l)]["residual_mean"] for l in ls],
-                color=pc.BLUE, linewidth=2, marker="o", markersize=3,
-                label="same-layer residual (1536-d)", zorder=3)
-        ax.set_xlabel("layer")
-        ax.set_ylabel("decoding accuracy")
-        ax.set_ylim(0, 1.0)
-        ax.set_xticks(list(range(0, max(ls) + 1, 4)))
-        ax.legend(frameon=False, loc="lower left", fontsize=8)
-        for spine in ("top", "right"):
-            ax.spines[spine].set_visible(False)
-        fig.tight_layout()
-        p2 = Path(figdir) / "head_vs_residual.png"
-        fig.savefig(p2, dpi=200)
-        plt.close(fig)
-        print(f"Wrote figures to {p1} and {p2}")
-    else:
-        print(f"Wrote figure to {p1} (H3 figure skipped in flip mode)")
+    accs_all = [v["mean"] for v in hs.values()]
+    n_sig = sum(1 for v in hs.values() if v["p_bonferroni"] < 0.05)
+    print(f"\nbest head (signed): layer {best[0]}, head {best[1]}, "
+          f"acc {hs[best]['mean']:.1%} (p_bonf={hs[best]['p_bonferroni']:.2e}); "
+          f"{n_sig}/{len(hs)} heads significant")
+    print("H3 (top-1 head vs same-layer residual, signed):")
+    for l in layers:
+        h = h3[str(l)]
+        print(f"  layer {int(l):>2}: head {h['top1_head_mean']:.1%} vs resid "
+              f"{h['residual_mean']:.1%} (p={h['wilcoxon_top1_vs_resid_p']:.3f})")
+    print(f"Wrote {out_dir / 'heads_signed.json'} and "
+          f"{out_dir / 'heads_abs.json'}")
 
 
 if __name__ == "__main__":
