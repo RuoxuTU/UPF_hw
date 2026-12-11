@@ -59,7 +59,7 @@ def main():
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--device", default=None)
     ap.add_argument("--limit", type=int, default=None,
-                    help="run only the first N sets (pilot)")
+                    help="pilot")
     args = ap.parse_args()
 
     device = pick_device(args.device)
@@ -79,6 +79,14 @@ def main():
         full = context + continuation
         ids = tokenizer(full, return_tensors="pt", add_special_tokens=False)["input_ids"][0]
         cids = tokenizer(context, return_tensors="pt", add_special_tokens=False)["input_ids"][0]
+        # The standalone context tokenization must be a strict prefix of the
+        # joined tokenization; otherwise the split at len(cids) is invalid
+        # (e.g., a trailing space merges with the continuation's first token
+        # into one token, silently dropping the first scored token). Compare
+        # the two token-ID sequences explicitly.
+        assert ids[: len(cids)].tolist() == cids.tolist(), (
+            f"context is not a token prefix of the joined text: "
+            f"{context!r} + {continuation!r}")
         n = len(cids)
         with torch.inference_mode():
             out = model(ids.unsqueeze(0).to(device), use_cache=False).logits[0]
@@ -88,18 +96,21 @@ def main():
         return total / (len(ids) - n)
 
     def predict(sent, verb):
-        ctx = sent["text"] + " "
+        # No trailing space on the context; continuations carry the leading
+        # space, so the context tokens are a strict prefix of the joined
+        # sequence and the first scored token is the candidate name itself.
+        ctx = sent["text"]
         agent, patient = sent["agent"], sent["patient"]
         if sent["type"] in ("AS", "CS"):
             # agent-question: agent is the surface-salient entity
-            lp_agent = cond_logp_mean(ctx, f"{agent} is the one who {verb} the other person.")
-            lp_patient = cond_logp_mean(ctx, f"{patient} is the one who {verb} the other person.")
+            lp_agent = cond_logp_mean(ctx, f" {agent} is the one who {verb} the other person.")
+            lp_patient = cond_logp_mean(ctx, f" {patient} is the one who {verb} the other person.")
         else:
             # PS / CO: active paraphrases (patient is surface-salient, so the
             # agent-question statement is confounded; paraphrase has no
             # verbatim repetition of the context)
-            lp_agent = cond_logp_mean(ctx, f"{agent} {verb} {patient}.")
-            lp_patient = cond_logp_mean(ctx, f"{patient} {verb} {agent}.")
+            lp_agent = cond_logp_mean(ctx, f" {agent} {verb} {patient}.")
+            lp_patient = cond_logp_mean(ctx, f" {patient} {verb} {agent}.")
         return (agent if lp_agent >= lp_patient else patient), lp_agent - lp_patient
 
     header = (
