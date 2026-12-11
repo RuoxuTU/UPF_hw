@@ -246,8 +246,8 @@ def main():
         print(f"Wrote {out_dir / 'heads_flipped.json'}")
         return
 
-    # H3: top-1 head vs same-layer residual (signed)
-    h3 = {}
+    # head-vs-residual comparison (signed): top-1 head vs same-layer residual
+    comp = {}
     for l in layers:
         resid_fold = np.array([resid_acc[(int(l), k)] for k in range(n_folds)])
         ranked = sorted(heads, key=lambda h: hs[(int(l), h)]["mean"], reverse=True)
@@ -257,7 +257,7 @@ def main():
                                   for h in ranked[:3]]) for k in range(n_folds)])
         w1, p1 = stats.wilcoxon(top1 - resid_fold, alternative="greater")
         w3, p3 = stats.wilcoxon(top3 - resid_fold, alternative="greater")
-        h3[str(l)] = {
+        comp[str(l)] = {
             "residual_mean": float(resid_fold.mean()),
             "top1_head_mean": float(top1.mean()),
             "top3_head_mean": float(top3.mean()),
@@ -273,7 +273,7 @@ def main():
                   "best_head_signed": {"layer": best[0], "head": best[1],
                                        "mean": hs[best]["mean"],
                                        "p_bonferroni": hs[best]["p_bonferroni"]},
-                  "h3": h3}
+                  "compare_head_residual": comp}
     with open(out_dir / "heads_signed.json", "w", encoding="utf-8") as f:
         json.dump(out_signed, f, indent=2)
 
@@ -293,7 +293,7 @@ def main():
           f"{n_sig}/{len(hs)} heads significant")
     print("H3 (top-1 head vs same-layer residual, signed):")
     for l in layers:
-        h = h3[str(l)]
+        h = comp[str(l)]
         print(f"  layer {int(l):>2}: head {h['top1_head_mean']:.1%} vs resid "
               f"{h['residual_mean']:.1%} (p={h['wilcoxon_top1_vs_resid_p']:.3f})")
     print(f"Wrote {out_dir / 'heads_signed.json'} and "

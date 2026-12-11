@@ -89,7 +89,8 @@ def fig_residual_abs():
     ax.set_xlabel("layer")
     ax.set_ylabel("role-pair decoding accuracy")
     ax.set_ylim(0, 1.0)
-    ax.set_xticks(list(range(0, max(ls) + 1, 4)))
+    ax.set_xticks(list(range(0, max(ls) + 1, 4)),
+                  [str(i + 1) for i in range(0, max(ls) + 1, 4)])
     ax.legend(frameon=False, loc="lower left", fontsize=8)
     style(ax)
     fig.tight_layout()
@@ -112,7 +113,8 @@ def fig_residual_comparison():
     ax.set_xlabel("layer")
     ax.set_ylabel("role-pair decoding accuracy")
     ax.set_ylim(0, 1.0)
-    ax.set_xticks(list(range(0, max(ls0) + 1, 4)))
+    ax.set_xticks(list(range(0, max(ls0) + 1, 4)),
+                  [str(i + 1) for i in range(0, max(ls0) + 1, 4)])
     ax.legend(frameon=False, loc="lower left", fontsize=8)
     style(ax)
     fig.tight_layout()
@@ -125,23 +127,25 @@ def fig_residual_comparison():
 def fig_head_vs_residual():
     with open(RES / "heads_signed.json", encoding="utf-8") as f:
         d = json.load(f)
-    h3 = d.get("h3", {})
-    if not h3:
-        print("heads_signed.json has no h3 block; skipping head_vs_residual.png")
+    comp = d.get("compare_head_residual", {})
+    if not comp:
+        print("heads_signed.json has no compare_head_residual block; "
+              "skipping head_vs_residual.png")
         return
-    ls = sorted(int(k) for k in h3)
+    ls = sorted(int(k) for k in comp)
     fig, ax = plt.subplots(figsize=(7, 3.2))
     ax.axhline(0.5, color=pc.INK_SEC, linestyle="--", linewidth=1, zorder=1)
-    ax.plot(ls, [h3[str(l)]["top1_head_mean"] for l in ls],
+    ax.plot(ls, [comp[str(l)]["top1_head_mean"] for l in ls],
             color=pc.ORANGE, linewidth=2, marker="o", markersize=3,
             label="best head (128-d)", zorder=3)
-    ax.plot(ls, [h3[str(l)]["residual_mean"] for l in ls],
+    ax.plot(ls, [comp[str(l)]["residual_mean"] for l in ls],
             color=pc.BLUE, linewidth=2, marker="o", markersize=3,
             label="same-layer residual (1536-d)", zorder=3)
     ax.set_xlabel("layer")
     ax.set_ylabel("decoding accuracy")
     ax.set_ylim(0, 1.0)
-    ax.set_xticks(list(range(0, max(ls) + 1, 4)))
+    ax.set_xticks(list(range(0, max(ls) + 1, 4)),
+                  [str(i + 1) for i in range(0, max(ls) + 1, 4)])
     ax.legend(frameon=False, loc="lower left", fontsize=8)
     style(ax)
     fig.tight_layout()
@@ -166,10 +170,10 @@ def head_heatmap(fname, key, outname):
     im = ax.imshow(mat, aspect="auto", cmap=cmap, vmin=0.5, vmax=1.0,
                    interpolation="nearest")
     ax.set_xticks(range(len(ls)))
-    ax.set_xticklabels([str(l) for l in ls])
+    ax.set_xticklabels([str(l + 1) for l in ls])
     ax.set_xlabel("layer")
     ax.set_yticks(range(n_heads))
-    ax.set_yticklabels([str(h) for h in range(n_heads)])
+    ax.set_yticklabels([str(h + 1) for h in range(n_heads)])
     ax.set_ylabel("attention head")
     for spine in ("top", "right", "left", "bottom"):
         ax.spines[spine].set_visible(False)
