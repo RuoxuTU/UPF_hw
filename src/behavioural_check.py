@@ -1,24 +1,12 @@
 """Behavioural check on the v2 stimuli (all 4 sentence types), base model.
 
-Pseudo-likelihood readout, matched to the construction to avoid a
-surface-salience confound: continuations whose subject matches the
-sentence's surface subject/focused entity are favoured by the base model
-regardless of role, so the readout must differ per construction.
-
-  AS / CS (agent is the surface subject / focused entity):
-      compare "<agent> is the one who <verb> the other person."
-      vs     "<patient> is the one who <verb> the other person."
-  PS / CO (patient is the surface subject / focused entity):
-      compare the two active paraphrases "<agent> <verb> <patient>."
-      vs     "<patient> <verb> <agent>."
-
-Both readouts compare candidates that differ only in role assignment, and
-full-continuation scoring handles multi-token names without special-casing.
-
-Pilot evidence (10 sets, 20 checks per type): AS 100%, CS 95%, PS 100%,
-CO 95%. The naive uniform agent-question fails on PS (40%) / CO (50%);
-the active paraphrase is inverted on AS/CS by an anti-repetition prior
-(5%/0%) and is therefore only used where it is valid.
+Pseudo-likelihood readout: for each of the 400 sentences we compare the
+mean conditional log-probability of the two continuations
+    "<agent> is the one who <verb> the other person."
+    "<patient> is the one who <verb> the other person."
+and predict the name of the more probable continuation. The two
+candidates differ only in the name, and full-continuation scoring
+handles multi-token names without special-casing.
 
 A minimal pair (set x type) passes only if BOTH role assignments (R1, R2)
 are answered correctly. 400 checks = 50 sets x 4 types x 2 roles.
@@ -60,11 +48,6 @@ def main():
     ap.add_argument("--device", default=None)
     ap.add_argument("--limit", type=int, default=None,
                     help="pilot")
-    ap.add_argument("--uniform", action="store_true",
-                    help="diagnostic: use the agent-question template "
-                         "('<name> is the one who <verb> the other "
-                         "person.') for ALL sentence types instead of the "
-                         "construction-matched readouts")
     args = ap.parse_args()
 
     device = pick_device(args.device)
@@ -106,20 +89,14 @@ def main():
         # sequence and the first scored token is the candidate name itself.
         ctx = sent["text"]
         agent, patient = sent["agent"], sent["patient"]
-        if args.uniform or sent["type"] in ("AS", "CS"):
-            # agent-question: agent is the surface-salient entity
-            lp_agent = cond_logp_mean(ctx, f" {agent} is the one who {verb} the other person.")
-            lp_patient = cond_logp_mean(ctx, f" {patient} is the one who {verb} the other person.")
-        else:
-            # PS / CO: active paraphrases (patient is surface-salient, so the
-            # agent-question statement is confounded; paraphrase has no
-            # verbatim repetition of the context)
-            lp_agent = cond_logp_mean(ctx, f" {agent} {verb} {patient}.")
-            lp_patient = cond_logp_mean(ctx, f" {patient} {verb} {agent}.")
+        lp_agent = cond_logp_mean(ctx, f" {agent} is the one who {verb} the other person.")
+        lp_patient = cond_logp_mean(ctx, f" {patient} is the one who {verb} the other person.")
         return (agent if lp_agent >= lp_patient else patient), lp_agent - lp_patient
 
     header = (
-        f"# Behavioural check, all 4 sentence types (base model, construction-matched pseudo-likelihood)\n"
+        f"# Behavioural check, all 4 sentence types (base model, pseudo-likelihood)\n"
+        f"# Readout: compare P('<agent> is the one who <verb> the other person.')\n"
+        f"#          vs P('<patient> is the one who <verb> the other person.')\n"
         f"# Date: {datetime.now():%Y-%m-%d %H:%M}\n"
         f"# Model: {args.model}, float32, device: {device}\n"
         f"# torch {torch.__version__}, transformers {transformers.__version__}\n"

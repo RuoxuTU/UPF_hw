@@ -15,8 +15,9 @@ python src/generate_stimuli.py
 python src/rogue_dimension_control.py --device cuda
 #    -> data/rdc_unit_stats.npz + Qwen-Qwen2.5-1.5B_unit_means/sds.tsv
 
-# 2. behavioural check: all 4 sentence types, 400 checks
-#    (construction-matched pseudo-likelihood readout; pilot 78/80 = 97.5%)
+# 2. behavioural check: all 4 sentence types, 400 checks; uniform
+#    pseudo-likelihood readout ("X is the one who <verb> the other
+#    person."); full run 281/400 = 70.2%
 python src/behavioural_check.py --device cuda
 #    -> results/behavioural_check.txt
 

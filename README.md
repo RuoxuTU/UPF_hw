@@ -9,7 +9,7 @@ design rationale: [report/experiment_design.md](report/experiment_design.md).
 
 ## Headline results
 
-- Behavioural check (construction-matched pseudo-likelihood): **353/400 = 88.2%**
+- Behavioural check (pseudo-likelihood readout): **281/400 = 70.2%**
 - Attention-head outputs decode role consistency OOD: **best head 68.0%**
   (57/336 heads significant after Bonferroni)
 - Residual stream peaks at **71.1%** (layers 13–15): heads extract,
