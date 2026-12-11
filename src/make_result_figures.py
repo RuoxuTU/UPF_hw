@@ -87,7 +87,7 @@ def fig_residual_abs():
             label="absolute difference", zorder=3)
     chance_line(ax, ls)
     ax.set_xlabel("layer")
-    ax.set_ylabel("role-pair decoding accuracy")
+    ax.set_ylabel("residual-stream accuracy")
     ax.set_ylim(0, 1.0)
     ax.set_xticks(list(range(0, max(ls) + 1, 4)),
                   [str(i + 1) for i in range(0, max(ls) + 1, 4)])
@@ -111,7 +111,7 @@ def fig_residual_comparison():
                 label=label, zorder=3)
     chance_line(ax, ls0)
     ax.set_xlabel("layer")
-    ax.set_ylabel("role-pair decoding accuracy")
+    ax.set_ylabel("residual-stream accuracy")
     ax.set_ylim(0, 1.0)
     ax.set_xticks(list(range(0, max(ls0) + 1, 4)),
                   [str(i + 1) for i in range(0, max(ls0) + 1, 4)])
