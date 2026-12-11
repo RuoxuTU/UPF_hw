@@ -125,24 +125,25 @@ def fig_residual_comparison():
 
 
 def fig_head_vs_residual():
-    with open(RES / "heads_signed.json", encoding="utf-8") as f:
-        d = json.load(f)
-    comp = d.get("compare_head_residual", {})
-    if not comp:
-        print("heads_signed.json has no compare_head_residual block; "
-              "skipping head_vs_residual.png")
-        return
-    ls = sorted(int(k) for k in comp)
+    """Absolute-difference readout: per-layer best head vs same-layer
+    residual stream (heads_abs.json + residual_abs.json)."""
+    with open(RES / "heads_abs.json", encoding="utf-8") as f:
+        heads = json.load(f)["heads"]  # {"l,h": {mean,...}}
+    with open(RES / "residual_abs.json", encoding="utf-8") as f:
+        resid = json.load(f)["abs"]  # {layer: {mean,...}}
+    ls = sorted({int(k.split(",")[0]) for k in heads})
+    ls = [l for l in ls if str(l) in resid]
+    best = [max(v["mean"] for k, v in heads.items()
+                if int(k.split(",")[0]) == l) for l in ls]
+    res = [resid[str(l)]["mean"] for l in ls]
     fig, ax = plt.subplots(figsize=(7, 3.2))
     ax.axhline(0.5, color=pc.INK_SEC, linestyle="--", linewidth=1, zorder=1)
-    ax.plot(ls, [comp[str(l)]["top1_head_mean"] for l in ls],
-            color=pc.ORANGE, linewidth=2, marker="o", markersize=3,
+    ax.plot(ls, best, color=pc.ORANGE, linewidth=2, marker="o", markersize=3,
             label="best head (128-d)", zorder=3)
-    ax.plot(ls, [comp[str(l)]["residual_mean"] for l in ls],
-            color=pc.BLUE, linewidth=2, marker="o", markersize=3,
+    ax.plot(ls, res, color=pc.BLUE, linewidth=2, marker="o", markersize=3,
             label="same-layer residual (1536-d)", zorder=3)
     ax.set_xlabel("layer")
-    ax.set_ylabel("decoding accuracy")
+    ax.set_ylabel("decoding accuracy (absolute difference)")
     ax.set_ylim(0, 1.0)
     ax.set_xticks(list(range(0, max(ls) + 1, 4)),
                   [str(i + 1) for i in range(0, max(ls) + 1, 4)])
