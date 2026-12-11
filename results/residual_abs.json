@@ -1,15 +1,13 @@
 {
   "metadata": {
-    "created": "2026-12-08T05:59:46",
+    "created": "2026-12-11T22:11:54",
     "model": "Qwen/Qwen2.5-1.5B",
     "n_pairs": 1200,
     "n_folds": 20,
-    "cv": "20 joint folds (4 held-out sentence types x 5 vocab folds of 10 sets); test pairs involve the unseen type from unseen sets",
+    "cv": "20 joint folds (4 held-out sentence types x 5 vocab folds)",
     "features": "absolute differences, COCA z-scored",
     "classifier": "LogisticRegressionCV (lbfgs, Cs=logspace(-2,2,5), inner 5-fold, sample_weight 2.0:1.0)",
-    "chance": 0.5,
-    "stats": "one-sample t-test vs 0.5 over folds, Bonferroni",
-    "shortcut": "name-order shortcut locked at 50% by the 2.0:1.0 weights"
+    "chance": 0.5
   },
   "abs": {
     "0": {
@@ -264,38 +262,5 @@
       "p": 0.7974640836129993,
       "p_bonferroni": 1.0
     }
-  },
-  "permutation": {
-    "mean_per_layer_fixedC": {
-      "0": 0.4966666666666666,
-      "1": 0.5025,
-      "2": 0.5316666666666667,
-      "3": 0.5079166666666668,
-      "4": 0.49541666666666667,
-      "5": 0.48166666666666663,
-      "6": 0.4920833333333333,
-      "7": 0.5000000000000001,
-      "8": 0.4991666666666668,
-      "9": 0.48291666666666677,
-      "10": 0.4929166666666666,
-      "11": 0.4833333333333333,
-      "12": 0.4879166666666667,
-      "13": 0.48250000000000004,
-      "14": 0.47416666666666674,
-      "15": 0.4833333333333333,
-      "16": 0.47541666666666665,
-      "17": 0.48166666666666663,
-      "18": 0.48083333333333333,
-      "19": 0.48208333333333336,
-      "20": 0.47000000000000003,
-      "21": 0.46833333333333343,
-      "22": 0.46958333333333335,
-      "23": 0.4625,
-      "24": 0.4699999999999999,
-      "25": 0.46958333333333335,
-      "26": 0.49208333333333343,
-      "27": 0.4925
-    },
-    "grand_mean": 0.48602678571428565
   }
 }

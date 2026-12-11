@@ -1,15 +1,13 @@
 {
   "metadata": {
-    "created": "2026-12-08T05:59:46",
+    "created": "2026-12-11T22:16:11",
     "model": "Qwen/Qwen2.5-1.5B",
     "n_pairs": 1200,
     "n_folds": 20,
-    "cv": "20 joint folds (4 held-out sentence types x 5 vocab folds of 10 sets); test pairs involve the unseen type from unseen sets",
-    "features": "signed and absolute differences of sentence-final reps, COCA z-scored",
-    "classifier": "LogisticRegressionCV (lbfgs, Cs=logspace(-2,2,5), inner 5-fold stratified, sample_weight 2.0:1.0)",
-    "chance": 0.5,
-    "stats": "one-sample t-test vs 0.5 over folds, Bonferroni",
-    "shortcut": "name-order shortcut locked at 50% by the 2.0:1.0 weights"
+    "cv": "20 joint folds (4 held-out sentence types x 5 vocab folds)",
+    "features": "absolute differences of head outputs, COCA z-scored",
+    "classifier": "LogisticRegressionCV (same protocol as residual_probe)",
+    "chance": 0.5
   },
   "heads": {
     "0,0": {

@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "created": "2026-12-08T16:16:39",
+    "created": "2026-12-11T22:17:47",
     "model": "Qwen/Qwen2.5-1.5B",
     "n_pairs": 1200,
     "n_folds": 20,
@@ -2028,11 +2028,10 @@
       "p_bonferroni": 1.0
     }
   },
-  "best_head_signed": {
+  "best_head_flipped": {
     "layer": 17,
     "head": 7,
     "mean": 0.5504166666666668,
     "p_bonferroni": 1.0
-  },
-  "h3": {}
+  }
 }

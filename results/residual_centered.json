@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "created": "2026-12-08T21:29:35",
+    "created": "2026-12-11T22:13:27",
     "model": "Qwen/Qwen2.5-1.5B",
     "n_pairs": 1200,
     "n_folds": 20,
     "cv": "20 joint folds (4 held-out sentence types x 5 vocab folds)",
-    "features": "absolute difference of syntax-mean-centered residuals; type means estimated on the training fold only (leak-safe), applied to train and test",
-    "classifier": "LogisticRegressionCV (same protocol as signed/abs)",
+    "features": "absolute difference of syntax-mean-centered residuals; type means estimated on the training vocab sets only (leak-safe)",
+    "classifier": "LogisticRegressionCV (lbfgs, Cs=logspace(-2,2,5), inner 5-fold, sample_weight 2.0:1.0)",
     "chance": 0.5
   },
   "centered_abs": {

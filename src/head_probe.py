@@ -229,15 +229,14 @@ def main():
         print(f"Wrote {out_dir / 'heads_flipped.json'}")
         return
 
-    # head-vs-residual comparison (signed): top-1 head vs same-layer residual
     out_signed = {"metadata": base_metadata(
                       E, n_folds,
                       "signed differences of head outputs, COCA z-scored"),
                   "heads": {f"{l},{h}": hs[(l, h)] for l, h in hs},
                   "best_head_signed": {"layer": best[0], "head": best[1],
                                        "mean": hs[best]["mean"],
-                                       "p_bonferroni": hs[best]["p_bonferroni"]},
-}    with open(out_dir / "heads_signed.json", "w", encoding="utf-8") as f:
+                                       "p_bonferroni": hs[best]["p_bonferroni"]}}
+    with open(out_dir / "heads_signed.json", "w", encoding="utf-8") as f:
         json.dump(out_signed, f, indent=2)
 
     if head_acc["abs"]:

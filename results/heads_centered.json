@@ -1,10 +1,12 @@
 {
   "metadata": {
-    "created": "2026-12-08T21:52:52",
+    "created": "2026-12-11T22:18:40",
     "model": "Qwen/Qwen2.5-1.5B",
     "n_pairs": 1200,
     "n_folds": 20,
+    "cv": "20 joint folds (4 held-out sentence types x 5 vocab folds)",
     "features": "absolute difference of syntax-mean-centered head outputs; type means estimated on the training vocab sets only (leak-safe)",
+    "classifier": "LogisticRegressionCV (same protocol as residual_probe)",
     "chance": 0.5
   },
   "heads": {

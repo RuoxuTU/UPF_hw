@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "created": "2026-12-08T16:01:38",
+    "created": "2026-12-11T22:12:54",
     "model": "Qwen/Qwen2.5-1.5B",
     "n_pairs": 1200,
     "n_folds": 20,
@@ -263,7 +263,5 @@
       "p": 0.13408286790101875,
       "p_bonferroni": 1.0
     }
-  },
-  "abs": {},
-  "permutation": {}
+  }
 }
