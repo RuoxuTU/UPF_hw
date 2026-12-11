@@ -60,6 +60,11 @@ def main():
     ap.add_argument("--device", default=None)
     ap.add_argument("--limit", type=int, default=None,
                     help="pilot")
+    ap.add_argument("--uniform", action="store_true",
+                    help="diagnostic: use the agent-question template "
+                         "('<name> is the one who <verb> the other "
+                         "person.') for ALL sentence types instead of the "
+                         "construction-matched readouts")
     args = ap.parse_args()
 
     device = pick_device(args.device)
@@ -101,7 +106,7 @@ def main():
         # sequence and the first scored token is the candidate name itself.
         ctx = sent["text"]
         agent, patient = sent["agent"], sent["patient"]
-        if sent["type"] in ("AS", "CS"):
+        if args.uniform or sent["type"] in ("AS", "CS"):
             # agent-question: agent is the surface-salient entity
             lp_agent = cond_logp_mean(ctx, f" {agent} is the one who {verb} the other person.")
             lp_patient = cond_logp_mean(ctx, f" {patient} is the one who {verb} the other person.")

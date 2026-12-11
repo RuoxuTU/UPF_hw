@@ -1,0 +1,415 @@
+# Behavioural check, all 4 sentence types (base model, construction-matched pseudo-likelihood)
+# Date: 2026-12-11 21:07
+# Model: Qwen/Qwen2.5-1.5B, float32, device: cpu
+# torch 2.15.0, transformers 5.26.0
+# Items: 400 (50 sets x 4 types x 2 roles; chance per question: 50%)
+OK   [AS R1] Note: Alice likes Bob.                     Who likes the other person?    expected=Alice  predicted=Alice  logp_diff=0.384
+OK   [AS R2] Note: Bob likes Alice.                     Who likes the other person?    expected=Bob    predicted=Bob    logp_diff=0.215
+OK   [CS R1] Note: It is Alice who likes Bob.           Who likes the other person?    expected=Alice  predicted=Alice  logp_diff=0.277
+OK   [CS R2] Note: It is Bob who likes Alice.           Who likes the other person?    expected=Bob    predicted=Bob    logp_diff=0.033
+FAIL [PS R1] Note: Bob is liked by Alice.               Who likes the other person?    expected=Alice  predicted=Bob    logp_diff=-0.160
+FAIL [PS R2] Note: Alice is liked by Bob.               Who likes the other person?    expected=Bob    predicted=Alice  logp_diff=-0.296
+FAIL [CO R1] Note: It is Bob who Alice likes.           Who likes the other person?    expected=Alice  predicted=Bob    logp_diff=-0.008
+FAIL [CO R2] Note: It is Alice who Bob likes.           Who likes the other person?    expected=Bob    predicted=Alice  logp_diff=-0.560
+OK   [AS R1] Note: Mary hates John.                     Who hates the other person?    expected=Mary   predicted=Mary   logp_diff=0.385
+OK   [AS R2] Note: John hates Mary.                     Who hates the other person?    expected=John   predicted=John   logp_diff=0.344
+OK   [CS R1] Note: It is Mary who hates John.           Who hates the other person?    expected=Mary   predicted=Mary   logp_diff=0.187
+OK   [CS R2] Note: It is John who hates Mary.           Who hates the other person?    expected=John   predicted=John   logp_diff=0.156
+OK   [PS R1] Note: John is hated by Mary.               Who hates the other person?    expected=Mary   predicted=Mary   logp_diff=0.058
+OK   [PS R2] Note: Mary is hated by John.               Who hates the other person?    expected=John   predicted=John   logp_diff=0.067
+OK   [CO R1] Note: It is John who Mary hates.           Who hates the other person?    expected=Mary   predicted=Mary   logp_diff=0.007
+FAIL [CO R2] Note: It is Mary who John hates.           Who hates the other person?    expected=John   predicted=Mary   logp_diff=-0.073
+OK   [AS R1] Note: Emma admires David.                  Who admires the other person?  expected=Emma   predicted=Emma   logp_diff=0.462
+OK   [AS R2] Note: David admires Emma.                  Who admires the other person?  expected=David  predicted=David  logp_diff=0.225
+OK   [CS R1] Note: It is Emma who admires David.        Who admires the other person?  expected=Emma   predicted=Emma   logp_diff=0.174
+OK   [CS R2] Note: It is David who admires Emma.        Who admires the other person?  expected=David  predicted=David  logp_diff=0.257
+FAIL [PS R1] Note: David is admired by Emma.            Who admires the other person?  expected=Emma   predicted=David  logp_diff=-0.036
+OK   [PS R2] Note: Emma is admired by David.            Who admires the other person?  expected=David  predicted=David  logp_diff=0.192
+OK   [CO R1] Note: It is David who Emma admires.        Who admires the other person?  expected=Emma   predicted=Emma   logp_diff=0.038
+OK   [CO R2] Note: It is Emma who David admires.        Who admires the other person?  expected=David  predicted=David  logp_diff=0.107
+OK   [AS R1] Note: Anna praises Tom.                    Who praises the other person?  expected=Anna   predicted=Anna   logp_diff=0.339
+OK   [AS R2] Note: Tom praises Anna.                    Who praises the other person?  expected=Tom    predicted=Tom    logp_diff=0.409
+OK   [CS R1] Note: It is Anna who praises Tom.          Who praises the other person?  expected=Anna   predicted=Anna   logp_diff=0.183
+OK   [CS R2] Note: It is Tom who praises Anna.          Who praises the other person?  expected=Tom    predicted=Tom    logp_diff=0.065
+OK   [PS R1] Note: Tom is praised by Anna.              Who praises the other person?  expected=Anna   predicted=Anna   logp_diff=0.425
+OK   [PS R2] Note: Anna is praised by Tom.              Who praises the other person?  expected=Tom    predicted=Tom    logp_diff=0.020
+OK   [CO R1] Note: It is Tom who Anna praises.          Who praises the other person?  expected=Anna   predicted=Anna   logp_diff=0.287
+FAIL [CO R2] Note: It is Anna who Tom praises.          Who praises the other person?  expected=Tom    predicted=Anna   logp_diff=-0.100
+OK   [AS R1] Note: Sarah blames Liam.                   Who blames the other person?   expected=Sarah  predicted=Sarah  logp_diff=0.381
+OK   [AS R2] Note: Liam blames Sarah.                   Who blames the other person?   expected=Liam   predicted=Liam   logp_diff=0.342
+OK   [CS R1] Note: It is Sarah who blames Liam.         Who blames the other person?   expected=Sarah  predicted=Sarah  logp_diff=0.323
+OK   [CS R2] Note: It is Liam who blames Sarah.         Who blames the other person?   expected=Liam   predicted=Liam   logp_diff=0.322
+OK   [PS R1] Note: Liam is blamed by Sarah.             Who blames the other person?   expected=Sarah  predicted=Sarah  logp_diff=0.074
+OK   [PS R2] Note: Sarah is blamed by Liam.             Who blames the other person?   expected=Liam   predicted=Liam   logp_diff=0.048
+OK   [CO R1] Note: It is Liam who Sarah blames.         Who blames the other person?   expected=Sarah  predicted=Sarah  logp_diff=0.064
+FAIL [CO R2] Note: It is Sarah who Liam blames.         Who blames the other person?   expected=Liam   predicted=Sarah  logp_diff=-0.103
+OK   [AS R1] Note: Kate helps Paul.                     Who helps the other person?    expected=Kate   predicted=Kate   logp_diff=0.392
+OK   [AS R2] Note: Paul helps Kate.                     Who helps the other person?    expected=Paul   predicted=Paul   logp_diff=0.292
+OK   [CS R1] Note: It is Kate who helps Paul.           Who helps the other person?    expected=Kate   predicted=Kate   logp_diff=0.353
+OK   [CS R2] Note: It is Paul who helps Kate.           Who helps the other person?    expected=Paul   predicted=Paul   logp_diff=0.334
+OK   [PS R1] Note: Paul is helped by Kate.              Who helps the other person?    expected=Kate   predicted=Kate   logp_diff=0.093
+OK   [PS R2] Note: Kate is helped by Paul.              Who helps the other person?    expected=Paul   predicted=Paul   logp_diff=0.152
+FAIL [CO R1] Note: It is Paul who Kate helps.           Who helps the other person?    expected=Kate   predicted=Paul   logp_diff=-0.147
+FAIL [CO R2] Note: It is Kate who Paul helps.           Who helps the other person?    expected=Paul   predicted=Kate   logp_diff=-0.002
+OK   [AS R1] Note: Grace sees Henry.                    Who sees the other person?     expected=Grace  predicted=Grace  logp_diff=0.307
+OK   [AS R2] Note: Henry sees Grace.                    Who sees the other person?     expected=Henry  predicted=Henry  logp_diff=0.435
+OK   [CS R1] Note: It is Grace who sees Henry.          Who sees the other person?     expected=Grace  predicted=Grace  logp_diff=0.084
+OK   [CS R2] Note: It is Henry who sees Grace.          Who sees the other person?     expected=Henry  predicted=Henry  logp_diff=0.011
+OK   [PS R1] Note: Henry is seen by Grace.              Who sees the other person?     expected=Grace  predicted=Grace  logp_diff=0.345
+OK   [PS R2] Note: Grace is seen by Henry.              Who sees the other person?     expected=Henry  predicted=Henry  logp_diff=0.176
+OK   [CO R1] Note: It is Henry who Grace sees.          Who sees the other person?     expected=Grace  predicted=Grace  logp_diff=0.254
+OK   [CO R2] Note: It is Grace who Henry sees.          Who sees the other person?     expected=Henry  predicted=Henry  logp_diff=0.136
+OK   [AS R1] Note: Susan meets Peter.                   Who meets the other person?    expected=Susan  predicted=Susan  logp_diff=0.616
+OK   [AS R2] Note: Peter meets Susan.                   Who meets the other person?    expected=Peter  predicted=Peter  logp_diff=0.407
+OK   [CS R1] Note: It is Susan who meets Peter.         Who meets the other person?    expected=Susan  predicted=Susan  logp_diff=0.264
+OK   [CS R2] Note: It is Peter who meets Susan.         Who meets the other person?    expected=Peter  predicted=Peter  logp_diff=0.043
+OK   [PS R1] Note: Peter is met by Susan.               Who meets the other person?    expected=Susan  predicted=Susan  logp_diff=0.015
+FAIL [PS R2] Note: Susan is met by Peter.               Who meets the other person?    expected=Peter  predicted=Susan  logp_diff=-0.290
+OK   [CO R1] Note: It is Peter who Susan meets.         Who meets the other person?    expected=Susan  predicted=Susan  logp_diff=0.276
+OK   [CO R2] Note: It is Susan who Peter meets.         Who meets the other person?    expected=Peter  predicted=Peter  logp_diff=0.086
+OK   [AS R1] Note: Jane trusts Sam.                     Who trusts the other person?   expected=Jane   predicted=Jane   logp_diff=0.581
+OK   [AS R2] Note: Sam trusts Jane.                     Who trusts the other person?   expected=Sam    predicted=Sam    logp_diff=0.508
+OK   [CS R1] Note: It is Jane who trusts Sam.           Who trusts the other person?   expected=Jane   predicted=Jane   logp_diff=0.113
+OK   [CS R2] Note: It is Sam who trusts Jane.           Who trusts the other person?   expected=Sam    predicted=Sam    logp_diff=0.099
+OK   [PS R1] Note: Sam is trusted by Jane.              Who trusts the other person?   expected=Jane   predicted=Jane   logp_diff=0.154
+FAIL [PS R2] Note: Jane is trusted by Sam.              Who trusts the other person?   expected=Sam    predicted=Jane   logp_diff=-0.049
+OK   [CO R1] Note: It is Sam who Jane trusts.           Who trusts the other person?   expected=Jane   predicted=Jane   logp_diff=0.004
+FAIL [CO R2] Note: It is Jane who Sam trusts.           Who trusts the other person?   expected=Sam    predicted=Jane   logp_diff=-0.045
+OK   [AS R1] Note: Mark calls Jack.                     Who calls the other person?    expected=Mark   predicted=Mark   logp_diff=0.653
+OK   [AS R2] Note: Jack calls Mark.                     Who calls the other person?    expected=Jack   predicted=Jack   logp_diff=0.639
+OK   [CS R1] Note: It is Mark who calls Jack.           Who calls the other person?    expected=Mark   predicted=Mark   logp_diff=0.151
+OK   [CS R2] Note: It is Jack who calls Mark.           Who calls the other person?    expected=Jack   predicted=Jack   logp_diff=0.174
+OK   [PS R1] Note: Jack is called by Mark.              Who calls the other person?    expected=Mark   predicted=Mark   logp_diff=0.020
+OK   [PS R2] Note: Mark is called by Jack.              Who calls the other person?    expected=Jack   predicted=Jack   logp_diff=0.088
+FAIL [CO R1] Note: It is Jack who Mark calls.           Who calls the other person?    expected=Mark   predicted=Jack   logp_diff=-0.167
+OK   [CO R2] Note: It is Mark who Jack calls.           Who calls the other person?    expected=Jack   predicted=Jack   logp_diff=0.123
+OK   [AS R1] Note: Rose greets Frank.                   Who greets the other person?   expected=Rose   predicted=Rose   logp_diff=0.002
+OK   [AS R2] Note: Frank greets Rose.                   Who greets the other person?   expected=Frank  predicted=Frank  logp_diff=0.336
+FAIL [CS R1] Note: It is Rose who greets Frank.         Who greets the other person?   expected=Rose   predicted=Frank  logp_diff=-0.018
+OK   [CS R2] Note: It is Frank who greets Rose.         Who greets the other person?   expected=Frank  predicted=Frank  logp_diff=0.090
+FAIL [PS R1] Note: Frank is greeted by Rose.            Who greets the other person?   expected=Rose   predicted=Frank  logp_diff=-0.086
+OK   [PS R2] Note: Rose is greeted by Frank.            Who greets the other person?   expected=Frank  predicted=Frank  logp_diff=0.272
+FAIL [CO R1] Note: It is Frank who Rose greets.         Who greets the other person?   expected=Rose   predicted=Frank  logp_diff=-0.138
+OK   [CO R2] Note: It is Rose who Frank greets.         Who greets the other person?   expected=Frank  predicted=Frank  logp_diff=0.211
+OK   [AS R1] Note: Laura watches James.                 Who watches the other person?  expected=Laura  predicted=Laura  logp_diff=0.098
+OK   [AS R2] Note: James watches Laura.                 Who watches the other person?  expected=James  predicted=James  logp_diff=0.135
+OK   [CS R1] Note: It is Laura who watches James.       Who watches the other person?  expected=Laura  predicted=Laura  logp_diff=0.131
+OK   [CS R2] Note: It is James who watches Laura.       Who watches the other person?  expected=James  predicted=James  logp_diff=0.189
+OK   [PS R1] Note: James is watched by Laura.           Who watches the other person?  expected=Laura  predicted=Laura  logp_diff=0.200
+OK   [PS R2] Note: Laura is watched by James.           Who watches the other person?  expected=James  predicted=James  logp_diff=0.253
+OK   [CO R1] Note: It is James who Laura watches.       Who watches the other person?  expected=Laura  predicted=Laura  logp_diff=0.045
+FAIL [CO R2] Note: It is Laura who James watches.       Who watches the other person?  expected=James  predicted=Laura  logp_diff=-0.056
+OK   [AS R1] Note: Julia follows Mike.                  Who follows the other person?  expected=Julia  predicted=Julia  logp_diff=0.173
+OK   [AS R2] Note: Mike follows Julia.                  Who follows the other person?  expected=Mike   predicted=Mike   logp_diff=0.039
+OK   [CS R1] Note: It is Julia who follows Mike.        Who follows the other person?  expected=Julia  predicted=Julia  logp_diff=0.023
+FAIL [CS R2] Note: It is Mike who follows Julia.        Who follows the other person?  expected=Mike   predicted=Julia  logp_diff=-0.213
+OK   [PS R1] Note: Mike is followed by Julia.           Who follows the other person?  expected=Julia  predicted=Julia  logp_diff=0.134
+OK   [PS R2] Note: Julia is followed by Mike.           Who follows the other person?  expected=Mike   predicted=Mike   logp_diff=0.120
+OK   [CO R1] Note: It is Mike who Julia follows.        Who follows the other person?  expected=Julia  predicted=Julia  logp_diff=0.014
+FAIL [CO R2] Note: It is Julia who Mike follows.        Who follows the other person?  expected=Mike   predicted=Julia  logp_diff=-0.126
+OK   [AS R1] Note: Maria remembers Carlos.              Who remembers the other person? expected=Maria  predicted=Maria  logp_diff=0.133
+OK   [AS R2] Note: Carlos remembers Maria.              Who remembers the other person? expected=Carlos predicted=Carlos logp_diff=0.158
+FAIL [CS R1] Note: It is Maria who remembers Carlos.    Who remembers the other person? expected=Maria  predicted=Carlos logp_diff=-0.327
+FAIL [CS R2] Note: It is Carlos who remembers Maria.    Who remembers the other person? expected=Carlos predicted=Maria  logp_diff=-0.121
+OK   [PS R1] Note: Carlos is remembered by Maria.       Who remembers the other person? expected=Maria  predicted=Maria  logp_diff=0.160
+OK   [PS R2] Note: Maria is remembered by Carlos.       Who remembers the other person? expected=Carlos predicted=Carlos logp_diff=0.158
+FAIL [CO R1] Note: It is Carlos who Maria remembers.    Who remembers the other person? expected=Maria  predicted=Carlos logp_diff=-0.163
+FAIL [CO R2] Note: It is Maria who Carlos remembers.    Who remembers the other person? expected=Carlos predicted=Maria  logp_diff=-0.014
+OK   [AS R1] Note: Lucy teaches Oliver.                 Who teaches the other person?  expected=Lucy   predicted=Lucy   logp_diff=0.157
+OK   [AS R2] Note: Oliver teaches Lucy.                 Who teaches the other person?  expected=Oliver predicted=Oliver logp_diff=0.458
+OK   [CS R1] Note: It is Lucy who teaches Oliver.       Who teaches the other person?  expected=Lucy   predicted=Lucy   logp_diff=0.409
+OK   [CS R2] Note: It is Oliver who teaches Lucy.       Who teaches the other person?  expected=Oliver predicted=Oliver logp_diff=0.352
+OK   [PS R1] Note: Oliver is taught by Lucy.            Who teaches the other person?  expected=Lucy   predicted=Lucy   logp_diff=0.123
+OK   [PS R2] Note: Lucy is taught by Oliver.            Who teaches the other person?  expected=Oliver predicted=Oliver logp_diff=0.245
+FAIL [CO R1] Note: It is Oliver who Lucy teaches.       Who teaches the other person?  expected=Lucy   predicted=Oliver logp_diff=-0.194
+FAIL [CO R2] Note: It is Lucy who Oliver teaches.       Who teaches the other person?  expected=Oliver predicted=Lucy   logp_diff=-0.017
+OK   [AS R1] Note: Charlotte warns Noah.                Who warns the other person?    expected=Charlotte predicted=Charlotte logp_diff=0.072
+OK   [AS R2] Note: Noah warns Charlotte.                Who warns the other person?    expected=Noah   predicted=Noah   logp_diff=0.283
+FAIL [CS R1] Note: It is Charlotte who warns Noah.      Who warns the other person?    expected=Charlotte predicted=Noah   logp_diff=-0.095
+OK   [CS R2] Note: It is Noah who warns Charlotte.      Who warns the other person?    expected=Noah   predicted=Noah   logp_diff=0.121
+OK   [PS R1] Note: Noah is warned by Charlotte.         Who warns the other person?    expected=Charlotte predicted=Charlotte logp_diff=0.146
+OK   [PS R2] Note: Charlotte is warned by Noah.         Who warns the other person?    expected=Noah   predicted=Noah   logp_diff=0.022
+OK   [CO R1] Note: It is Noah who Charlotte warns.      Who warns the other person?    expected=Charlotte predicted=Charlotte logp_diff=0.131
+FAIL [CO R2] Note: It is Charlotte who Noah warns.      Who warns the other person?    expected=Noah   predicted=Charlotte logp_diff=-0.083
+FAIL [AS R1] Note: Amelia thanks Lucas.                 Who thanks the other person?   expected=Amelia predicted=Lucas  logp_diff=-0.019
+OK   [AS R2] Note: Lucas thanks Amelia.                 Who thanks the other person?   expected=Lucas  predicted=Lucas  logp_diff=0.076
+OK   [CS R1] Note: It is Amelia who thanks Lucas.       Who thanks the other person?   expected=Amelia predicted=Amelia logp_diff=0.290
+OK   [CS R2] Note: It is Lucas who thanks Amelia.       Who thanks the other person?   expected=Lucas  predicted=Lucas  logp_diff=0.230
+OK   [PS R1] Note: Lucas is thanked by Amelia.          Who thanks the other person?   expected=Amelia predicted=Amelia logp_diff=0.252
+FAIL [PS R2] Note: Amelia is thanked by Lucas.          Who thanks the other person?   expected=Lucas  predicted=Amelia logp_diff=-0.005
+OK   [CO R1] Note: It is Lucas who Amelia thanks.       Who thanks the other person?   expected=Amelia predicted=Amelia logp_diff=0.058
+OK   [CO R2] Note: It is Amelia who Lucas thanks.       Who thanks the other person?   expected=Lucas  predicted=Lucas  logp_diff=0.018
+OK   [AS R1] Note: Isabella visits Ethan.               Who visits the other person?   expected=Isabella predicted=Isabella logp_diff=0.304
+OK   [AS R2] Note: Ethan visits Isabella.               Who visits the other person?   expected=Ethan  predicted=Ethan  logp_diff=0.004
+OK   [CS R1] Note: It is Isabella who visits Ethan.     Who visits the other person?   expected=Isabella predicted=Isabella logp_diff=0.221
+FAIL [CS R2] Note: It is Ethan who visits Isabella.     Who visits the other person?   expected=Ethan  predicted=Isabella logp_diff=-0.067
+OK   [PS R1] Note: Ethan is visited by Isabella.        Who visits the other person?   expected=Isabella predicted=Isabella logp_diff=0.128
+FAIL [PS R2] Note: Isabella is visited by Ethan.        Who visits the other person?   expected=Ethan  predicted=Isabella logp_diff=-0.260
+OK   [CO R1] Note: It is Ethan who Isabella visits.     Who visits the other person?   expected=Isabella predicted=Isabella logp_diff=0.175
+FAIL [CO R2] Note: It is Isabella who Ethan visits.     Who visits the other person?   expected=Ethan  predicted=Isabella logp_diff=-0.162
+FAIL [AS R1] Note: Sophia joins Mason.                  Who joins the other person?    expected=Sophia predicted=Mason  logp_diff=-0.070
+FAIL [AS R2] Note: Mason joins Sophia.                  Who joins the other person?    expected=Mason  predicted=Sophia logp_diff=-0.054
+OK   [CS R1] Note: It is Sophia who joins Mason.        Who joins the other person?    expected=Sophia predicted=Sophia logp_diff=0.090
+OK   [CS R2] Note: It is Mason who joins Sophia.        Who joins the other person?    expected=Mason  predicted=Mason  logp_diff=0.236
+OK   [PS R1] Note: Mason is joined by Sophia.           Who joins the other person?    expected=Sophia predicted=Sophia logp_diff=0.177
+OK   [PS R2] Note: Sophia is joined by Mason.           Who joins the other person?    expected=Mason  predicted=Mason  logp_diff=0.370
+FAIL [CO R1] Note: It is Mason who Sophia joins.        Who joins the other person?    expected=Sophia predicted=Mason  logp_diff=-0.138
+OK   [CO R2] Note: It is Sophia who Mason joins.        Who joins the other person?    expected=Mason  predicted=Mason  logp_diff=0.171
+OK   [AS R1] Note: Mia notices Logan.                   Who notices the other person?  expected=Mia    predicted=Mia    logp_diff=0.586
+OK   [AS R2] Note: Logan notices Mia.                   Who notices the other person?  expected=Logan  predicted=Logan  logp_diff=0.334
+OK   [CS R1] Note: It is Mia who notices Logan.         Who notices the other person?  expected=Mia    predicted=Mia    logp_diff=0.316
+OK   [CS R2] Note: It is Logan who notices Mia.         Who notices the other person?  expected=Logan  predicted=Logan  logp_diff=0.322
+OK   [PS R1] Note: Logan is noticed by Mia.             Who notices the other person?  expected=Mia    predicted=Mia    logp_diff=0.149
+OK   [PS R2] Note: Mia is noticed by Logan.             Who notices the other person?  expected=Logan  predicted=Logan  logp_diff=0.004
+OK   [CO R1] Note: It is Logan who Mia notices.         Who notices the other person?  expected=Mia    predicted=Mia    logp_diff=0.047
+OK   [CO R2] Note: It is Mia who Logan notices.         Who notices the other person?  expected=Logan  predicted=Logan  logp_diff=0.088
+OK   [AS R1] Note: Harper fears Daniel.                 Who fears the other person?    expected=Harper predicted=Harper logp_diff=0.409
+OK   [AS R2] Note: Daniel fears Harper.                 Who fears the other person?    expected=Daniel predicted=Daniel logp_diff=0.337
+OK   [CS R1] Note: It is Harper who fears Daniel.       Who fears the other person?    expected=Harper predicted=Harper logp_diff=0.008
+OK   [CS R2] Note: It is Daniel who fears Harper.       Who fears the other person?    expected=Daniel predicted=Daniel logp_diff=0.196
+OK   [PS R1] Note: Daniel is feared by Harper.          Who fears the other person?    expected=Harper predicted=Harper logp_diff=0.160
+OK   [PS R2] Note: Harper is feared by Daniel.          Who fears the other person?    expected=Daniel predicted=Daniel logp_diff=0.406
+OK   [CO R1] Note: It is Daniel who Harper fears.       Who fears the other person?    expected=Harper predicted=Harper logp_diff=0.040
+OK   [CO R2] Note: It is Harper who Daniel fears.       Who fears the other person?    expected=Daniel predicted=Daniel logp_diff=0.324
+OK   [AS R1] Note: Evelyn respects Jacob.               Who respects the other person? expected=Evelyn predicted=Evelyn logp_diff=0.071
+OK   [AS R2] Note: Jacob respects Evelyn.               Who respects the other person? expected=Jacob  predicted=Jacob  logp_diff=0.287
+FAIL [CS R1] Note: It is Evelyn who respects Jacob.     Who respects the other person? expected=Evelyn predicted=Jacob  logp_diff=-0.070
+OK   [CS R2] Note: It is Jacob who respects Evelyn.     Who respects the other person? expected=Jacob  predicted=Jacob  logp_diff=0.013
+OK   [PS R1] Note: Jacob is respected by Evelyn.        Who respects the other person? expected=Evelyn predicted=Evelyn logp_diff=0.124
+OK   [PS R2] Note: Evelyn is respected by Jacob.        Who respects the other person? expected=Jacob  predicted=Jacob  logp_diff=0.151
+OK   [CO R1] Note: It is Jacob who Evelyn respects.     Who respects the other person? expected=Evelyn predicted=Evelyn logp_diff=0.066
+OK   [CO R2] Note: It is Evelyn who Jacob respects.     Who respects the other person? expected=Jacob  predicted=Jacob  logp_diff=0.018
+OK   [AS R1] Note: Abigail advises William.             Who advises the other person?  expected=Abigail predicted=Abigail logp_diff=0.422
+FAIL [AS R2] Note: William advises Abigail.             Who advises the other person?  expected=William predicted=Abigail logp_diff=-0.235
+OK   [CS R1] Note: It is Abigail who advises William.   Who advises the other person?  expected=Abigail predicted=Abigail logp_diff=0.313
+FAIL [CS R2] Note: It is William who advises Abigail.   Who advises the other person?  expected=William predicted=Abigail logp_diff=-0.140
+OK   [PS R1] Note: William is advised by Abigail.       Who advises the other person?  expected=Abigail predicted=Abigail logp_diff=0.660
+FAIL [PS R2] Note: Abigail is advised by William.       Who advises the other person?  expected=William predicted=Abigail logp_diff=-0.007
+OK   [CO R1] Note: It is William who Abigail advises.   Who advises the other person?  expected=Abigail predicted=Abigail logp_diff=0.152
+FAIL [CO R2] Note: It is Abigail who William advises.   Who advises the other person?  expected=William predicted=Abigail logp_diff=-0.247
+OK   [AS R1] Note: Emily recognizes Benjamin.           Who recognizes the other person? expected=Emily  predicted=Emily  logp_diff=0.482
+OK   [AS R2] Note: Benjamin recognizes Emily.           Who recognizes the other person? expected=Benjamin predicted=Benjamin logp_diff=0.047
+OK   [CS R1] Note: It is Emily who recognizes Benjamin. Who recognizes the other person? expected=Emily  predicted=Emily  logp_diff=0.396
+FAIL [CS R2] Note: It is Benjamin who recognizes Emily. Who recognizes the other person? expected=Benjamin predicted=Emily  logp_diff=-0.057
+OK   [PS R1] Note: Benjamin is recognized by Emily.     Who recognizes the other person? expected=Emily  predicted=Emily  logp_diff=0.008
+FAIL [PS R2] Note: Emily is recognized by Benjamin.     Who recognizes the other person? expected=Benjamin predicted=Emily  logp_diff=-0.345
+OK   [CO R1] Note: It is Benjamin who Emily recognizes. Who recognizes the other person? expected=Emily  predicted=Emily  logp_diff=0.226
+FAIL [CO R2] Note: It is Emily who Benjamin recognizes. Who recognizes the other person? expected=Benjamin predicted=Emily  logp_diff=-0.189
+OK   [AS R1] Note: Elizabeth supports Alexander.        Who supports the other person? expected=Elizabeth predicted=Elizabeth logp_diff=0.084
+OK   [AS R2] Note: Alexander supports Elizabeth.        Who supports the other person? expected=Alexander predicted=Alexander logp_diff=0.084
+OK   [CS R1] Note: It is Elizabeth who supports Alexander. Who supports the other person? expected=Elizabeth predicted=Elizabeth logp_diff=0.104
+FAIL [CS R2] Note: It is Alexander who supports Elizabeth. Who supports the other person? expected=Alexander predicted=Elizabeth logp_diff=-0.087
+FAIL [PS R1] Note: Alexander is supported by Elizabeth. Who supports the other person? expected=Elizabeth predicted=Alexander logp_diff=-0.052
+OK   [PS R2] Note: Elizabeth is supported by Alexander. Who supports the other person? expected=Alexander predicted=Alexander logp_diff=0.037
+OK   [CO R1] Note: It is Alexander who Elizabeth supports. Who supports the other person? expected=Elizabeth predicted=Elizabeth logp_diff=0.075
+OK   [CO R2] Note: It is Elizabeth who Alexander supports. Who supports the other person? expected=Alexander predicted=Alexander logp_diff=0.011
+OK   [AS R1] Note: Chloe questions Michael.             Who questions the other person? expected=Chloe  predicted=Chloe  logp_diff=0.145
+OK   [AS R2] Note: Michael questions Chloe.             Who questions the other person? expected=Michael predicted=Michael logp_diff=0.361
+OK   [CS R1] Note: It is Chloe who questions Michael.   Who questions the other person? expected=Chloe  predicted=Chloe  logp_diff=0.018
+OK   [CS R2] Note: It is Michael who questions Chloe.   Who questions the other person? expected=Michael predicted=Michael logp_diff=0.294
+OK   [PS R1] Note: Michael is questioned by Chloe.      Who questions the other person? expected=Chloe  predicted=Chloe  logp_diff=0.146
+OK   [PS R2] Note: Chloe is questioned by Michael.      Who questions the other person? expected=Michael predicted=Michael logp_diff=0.022
+FAIL [CO R1] Note: It is Michael who Chloe questions.   Who questions the other person? expected=Chloe  predicted=Michael logp_diff=-0.172
+FAIL [CO R2] Note: It is Chloe who Michael questions.   Who questions the other person? expected=Michael predicted=Chloe  logp_diff=-0.017
+OK   [AS R1] Note: Ella judges Matthew.                 Who judges the other person?   expected=Ella   predicted=Ella   logp_diff=0.052
+FAIL [AS R2] Note: Matthew judges Ella.                 Who judges the other person?   expected=Matthew predicted=Ella   logp_diff=-0.017
+FAIL [CS R1] Note: It is Ella who judges Matthew.       Who judges the other person?   expected=Ella   predicted=Matthew logp_diff=-0.290
+FAIL [CS R2] Note: It is Matthew who judges Ella.       Who judges the other person?   expected=Matthew predicted=Ella   logp_diff=-0.061
+OK   [PS R1] Note: Matthew is judged by Ella.           Who judges the other person?   expected=Ella   predicted=Ella   logp_diff=0.273
+OK   [PS R2] Note: Ella is judged by Matthew.           Who judges the other person?   expected=Matthew predicted=Matthew logp_diff=0.139
+FAIL [CO R1] Note: It is Matthew who Ella judges.       Who judges the other person?   expected=Ella   predicted=Matthew logp_diff=-0.200
+FAIL [CO R2] Note: It is Ella who Matthew judges.       Who judges the other person?   expected=Matthew predicted=Ella   logp_diff=-0.153
+OK   [AS R1] Note: Scarlett ignores Joseph.             Who ignores the other person?  expected=Scarlett predicted=Scarlett logp_diff=0.242
+FAIL [AS R2] Note: Joseph ignores Scarlett.             Who ignores the other person?  expected=Joseph predicted=Scarlett logp_diff=-0.093
+OK   [CS R1] Note: It is Scarlett who ignores Joseph.   Who ignores the other person?  expected=Scarlett predicted=Scarlett logp_diff=0.303
+FAIL [CS R2] Note: It is Joseph who ignores Scarlett.   Who ignores the other person?  expected=Joseph predicted=Scarlett logp_diff=-0.296
+OK   [PS R1] Note: Joseph is ignored by Scarlett.       Who ignores the other person?  expected=Scarlett predicted=Scarlett logp_diff=0.271
+FAIL [PS R2] Note: Scarlett is ignored by Joseph.       Who ignores the other person?  expected=Joseph predicted=Scarlett logp_diff=-0.126
+OK   [CO R1] Note: It is Joseph who Scarlett ignores.   Who ignores the other person?  expected=Scarlett predicted=Scarlett logp_diff=0.276
+FAIL [CO R2] Note: It is Scarlett who Joseph ignores.   Who ignores the other person?  expected=Joseph predicted=Scarlett logp_diff=-0.134
+OK   [AS R1] Note: Victoria encourages Samuel.          Who encourages the other person? expected=Victoria predicted=Victoria logp_diff=0.106
+OK   [AS R2] Note: Samuel encourages Victoria.          Who encourages the other person? expected=Samuel predicted=Samuel logp_diff=0.166
+FAIL [CS R1] Note: It is Victoria who encourages Samuel. Who encourages the other person? expected=Victoria predicted=Samuel logp_diff=-0.014
+OK   [CS R2] Note: It is Samuel who encourages Victoria. Who encourages the other person? expected=Samuel predicted=Samuel logp_diff=0.075
+FAIL [PS R1] Note: Samuel is encouraged by Victoria.    Who encourages the other person? expected=Victoria predicted=Samuel logp_diff=-0.026
+FAIL [PS R2] Note: Victoria is encouraged by Samuel.    Who encourages the other person? expected=Samuel predicted=Victoria logp_diff=-0.042
+OK   [CO R1] Note: It is Samuel who Victoria encourages. Who encourages the other person? expected=Victoria predicted=Victoria logp_diff=0.070
+FAIL [CO R2] Note: It is Victoria who Samuel encourages. Who encourages the other person? expected=Samuel predicted=Victoria logp_diff=-0.056
+OK   [AS R1] Note: Lily mocks Christopher.              Who mocks the other person?    expected=Lily   predicted=Lily   logp_diff=0.445
+OK   [AS R2] Note: Christopher mocks Lily.              Who mocks the other person?    expected=Christopher predicted=Christopher logp_diff=0.163
+OK   [CS R1] Note: It is Lily who mocks Christopher.    Who mocks the other person?    expected=Lily   predicted=Lily   logp_diff=0.109
+FAIL [CS R2] Note: It is Christopher who mocks Lily.    Who mocks the other person?    expected=Christopher predicted=Lily   logp_diff=-0.090
+OK   [PS R1] Note: Christopher is mocked by Lily.       Who mocks the other person?    expected=Lily   predicted=Lily   logp_diff=0.163
+FAIL [PS R2] Note: Lily is mocked by Christopher.       Who mocks the other person?    expected=Christopher predicted=Lily   logp_diff=-0.077
+OK   [CO R1] Note: It is Christopher who Lily mocks.    Who mocks the other person?    expected=Lily   predicted=Lily   logp_diff=0.069
+FAIL [CO R2] Note: It is Lily who Christopher mocks.    Who mocks the other person?    expected=Christopher predicted=Lily   logp_diff=-0.055
+OK   [AS R1] Note: Nora challenges Andrew.              Who challenges the other person? expected=Nora   predicted=Nora   logp_diff=0.140
+OK   [AS R2] Note: Andrew challenges Nora.              Who challenges the other person? expected=Andrew predicted=Andrew logp_diff=0.100
+OK   [CS R1] Note: It is Nora who challenges Andrew.    Who challenges the other person? expected=Nora   predicted=Nora   logp_diff=0.018
+OK   [CS R2] Note: It is Andrew who challenges Nora.    Who challenges the other person? expected=Andrew predicted=Andrew logp_diff=0.100
+OK   [PS R1] Note: Andrew is challenged by Nora.        Who challenges the other person? expected=Nora   predicted=Nora   logp_diff=0.054
+OK   [PS R2] Note: Nora is challenged by Andrew.        Who challenges the other person? expected=Andrew predicted=Andrew logp_diff=0.052
+FAIL [CO R1] Note: It is Andrew who Nora challenges.    Who challenges the other person? expected=Nora   predicted=Andrew logp_diff=-0.116
+FAIL [CO R2] Note: It is Nora who Andrew challenges.    Who challenges the other person? expected=Andrew predicted=Nora   logp_diff=-0.067
+OK   [AS R1] Note: Madison confronts Joshua.            Who confronts the other person? expected=Madison predicted=Madison logp_diff=0.264
+FAIL [AS R2] Note: Joshua confronts Madison.            Who confronts the other person? expected=Joshua predicted=Madison logp_diff=-0.027
+OK   [CS R1] Note: It is Madison who confronts Joshua.  Who confronts the other person? expected=Madison predicted=Madison logp_diff=0.181
+FAIL [CS R2] Note: It is Joshua who confronts Madison.  Who confronts the other person? expected=Joshua predicted=Madison logp_diff=-0.093
+OK   [PS R1] Note: Joshua is confronted by Madison.     Who confronts the other person? expected=Madison predicted=Madison logp_diff=0.059
+FAIL [PS R2] Note: Madison is confronted by Joshua.     Who confronts the other person? expected=Joshua predicted=Madison logp_diff=-0.193
+OK   [CO R1] Note: It is Joshua who Madison confronts.  Who confronts the other person? expected=Madison predicted=Madison logp_diff=0.157
+FAIL [CO R2] Note: It is Madison who Joshua confronts.  Who confronts the other person? expected=Joshua predicted=Madison logp_diff=-0.134
+OK   [AS R1] Note: Hannah avoids Nicholas.              Who avoids the other person?   expected=Hannah predicted=Hannah logp_diff=0.310
+OK   [AS R2] Note: Nicholas avoids Hannah.              Who avoids the other person?   expected=Nicholas predicted=Nicholas logp_diff=0.242
+OK   [CS R1] Note: It is Hannah who avoids Nicholas.    Who avoids the other person?   expected=Hannah predicted=Hannah logp_diff=0.132
+OK   [CS R2] Note: It is Nicholas who avoids Hannah.    Who avoids the other person?   expected=Nicholas predicted=Nicholas logp_diff=0.204
+OK   [PS R1] Note: Nicholas is avoided by Hannah.       Who avoids the other person?   expected=Hannah predicted=Hannah logp_diff=0.015
+OK   [PS R2] Note: Hannah is avoided by Nicholas.       Who avoids the other person?   expected=Nicholas predicted=Nicholas logp_diff=0.195
+OK   [CO R1] Note: It is Nicholas who Hannah avoids.    Who avoids the other person?   expected=Hannah predicted=Hannah logp_diff=0.077
+OK   [CO R2] Note: It is Hannah who Nicholas avoids.    Who avoids the other person?   expected=Nicholas predicted=Nicholas logp_diff=0.020
+OK   [AS R1] Note: Avery approaches Jonathan.           Who approaches the other person? expected=Avery  predicted=Avery  logp_diff=0.253
+OK   [AS R2] Note: Jonathan approaches Avery.           Who approaches the other person? expected=Jonathan predicted=Jonathan logp_diff=0.198
+OK   [CS R1] Note: It is Avery who approaches Jonathan. Who approaches the other person? expected=Avery  predicted=Avery  logp_diff=0.032
+OK   [CS R2] Note: It is Jonathan who approaches Avery. Who approaches the other person? expected=Jonathan predicted=Jonathan logp_diff=0.074
+FAIL [PS R1] Note: Jonathan is approached by Avery.     Who approaches the other person? expected=Avery  predicted=Jonathan logp_diff=-0.114
+FAIL [PS R2] Note: Avery is approached by Jonathan.     Who approaches the other person? expected=Jonathan predicted=Avery  logp_diff=-0.195
+FAIL [CO R1] Note: It is Jonathan who Avery approaches. Who approaches the other person? expected=Avery  predicted=Jonathan logp_diff=-0.007
+OK   [CO R2] Note: It is Avery who Jonathan approaches. Who approaches the other person? expected=Jonathan predicted=Jonathan logp_diff=0.073
+OK   [AS R1] Note: Zoey invites Ryan.                   Who invites the other person?  expected=Zoey   predicted=Zoey   logp_diff=0.622
+OK   [AS R2] Note: Ryan invites Zoey.                   Who invites the other person?  expected=Ryan   predicted=Ryan   logp_diff=0.077
+OK   [CS R1] Note: It is Zoey who invites Ryan.         Who invites the other person?  expected=Zoey   predicted=Zoey   logp_diff=0.290
+FAIL [CS R2] Note: It is Ryan who invites Zoey.         Who invites the other person?  expected=Ryan   predicted=Zoey   logp_diff=-0.045
+OK   [PS R1] Note: Ryan is invited by Zoey.             Who invites the other person?  expected=Zoey   predicted=Zoey   logp_diff=0.302
+FAIL [PS R2] Note: Zoey is invited by Ryan.             Who invites the other person?  expected=Ryan   predicted=Zoey   logp_diff=-0.140
+OK   [CO R1] Note: It is Ryan who Zoey invites.         Who invites the other person?  expected=Zoey   predicted=Zoey   logp_diff=0.172
+FAIL [CO R2] Note: It is Zoey who Ryan invites.         Who invites the other person?  expected=Ryan   predicted=Zoey   logp_diff=-0.214
+OK   [AS R1] Note: Addison deceives Tyler.              Who deceives the other person? expected=Addison predicted=Addison logp_diff=0.579
+FAIL [AS R2] Note: Tyler deceives Addison.              Who deceives the other person? expected=Tyler  predicted=Addison logp_diff=-0.401
+OK   [CS R1] Note: It is Addison who deceives Tyler.    Who deceives the other person? expected=Addison predicted=Addison logp_diff=0.353
+FAIL [CS R2] Note: It is Tyler who deceives Addison.    Who deceives the other person? expected=Tyler  predicted=Addison logp_diff=-0.253
+OK   [PS R1] Note: Tyler is deceived by Addison.        Who deceives the other person? expected=Addison predicted=Addison logp_diff=0.457
+FAIL [PS R2] Note: Addison is deceived by Tyler.        Who deceives the other person? expected=Tyler  predicted=Addison logp_diff=-0.321
+OK   [CO R1] Note: It is Tyler who Addison deceives.    Who deceives the other person? expected=Addison predicted=Addison logp_diff=0.278
+FAIL [CO R2] Note: It is Addison who Tyler deceives.    Who deceives the other person? expected=Tyler  predicted=Addison logp_diff=-0.229
+OK   [AS R1] Note: Audrey envies Brandon.               Who envies the other person?   expected=Audrey predicted=Audrey logp_diff=0.490
+OK   [AS R2] Note: Brandon envies Audrey.               Who envies the other person?   expected=Brandon predicted=Brandon logp_diff=0.575
+OK   [CS R1] Note: It is Audrey who envies Brandon.     Who envies the other person?   expected=Audrey predicted=Audrey logp_diff=0.195
+OK   [CS R2] Note: It is Brandon who envies Audrey.     Who envies the other person?   expected=Brandon predicted=Brandon logp_diff=0.195
+FAIL [PS R1] Note: Brandon is envied by Audrey.         Who envies the other person?   expected=Audrey predicted=Brandon logp_diff=-0.132
+FAIL [PS R2] Note: Audrey is envied by Brandon.         Who envies the other person?   expected=Brandon predicted=Audrey logp_diff=-0.091
+OK   [CO R1] Note: It is Brandon who Audrey envies.     Who envies the other person?   expected=Audrey predicted=Audrey logp_diff=0.136
+OK   [CO R2] Note: It is Audrey who Brandon envies.     Who envies the other person?   expected=Brandon predicted=Brandon logp_diff=0.091
+FAIL [AS R1] Note: Sofia consults Kevin.                Who consults the other person? expected=Sofia  predicted=Kevin  logp_diff=-0.024
+FAIL [AS R2] Note: Kevin consults Sofia.                Who consults the other person? expected=Kevin  predicted=Sofia  logp_diff=-0.072
+FAIL [CS R1] Note: It is Sofia who consults Kevin.      Who consults the other person? expected=Sofia  predicted=Kevin  logp_diff=-0.149
+FAIL [CS R2] Note: It is Kevin who consults Sofia.      Who consults the other person? expected=Kevin  predicted=Sofia  logp_diff=-0.246
+OK   [PS R1] Note: Kevin is consulted by Sofia.         Who consults the other person? expected=Sofia  predicted=Sofia  logp_diff=0.074
+OK   [PS R2] Note: Sofia is consulted by Kevin.         Who consults the other person? expected=Kevin  predicted=Kevin  logp_diff=0.139
+OK   [CO R1] Note: It is Kevin who Sofia consults.      Who consults the other person? expected=Sofia  predicted=Sofia  logp_diff=0.082
+FAIL [CO R2] Note: It is Sofia who Kevin consults.      Who consults the other person? expected=Kevin  predicted=Sofia  logp_diff=-0.072
+OK   [AS R1] Note: Claire comforts Justin.              Who comforts the other person? expected=Claire predicted=Claire logp_diff=0.270
+OK   [AS R2] Note: Justin comforts Claire.              Who comforts the other person? expected=Justin predicted=Justin logp_diff=0.363
+OK   [CS R1] Note: It is Claire who comforts Justin.    Who comforts the other person? expected=Claire predicted=Claire logp_diff=0.329
+OK   [CS R2] Note: It is Justin who comforts Claire.    Who comforts the other person? expected=Justin predicted=Justin logp_diff=0.246
+OK   [PS R1] Note: Justin is comforted by Claire.       Who comforts the other person? expected=Claire predicted=Claire logp_diff=0.033
+OK   [PS R2] Note: Claire is comforted by Justin.       Who comforts the other person? expected=Justin predicted=Justin logp_diff=0.135
+OK   [CO R1] Note: It is Justin who Claire comforts.    Who comforts the other person? expected=Claire predicted=Claire logp_diff=0.124
+FAIL [CO R2] Note: It is Claire who Justin comforts.    Who comforts the other person? expected=Justin predicted=Claire logp_diff=-0.196
+OK   [AS R1] Note: Brooklyn pushes Eric.                Who pushes the other person?   expected=Brooklyn predicted=Brooklyn logp_diff=0.206
+OK   [AS R2] Note: Eric pushes Brooklyn.                Who pushes the other person?   expected=Eric   predicted=Eric   logp_diff=0.340
+FAIL [CS R1] Note: It is Brooklyn who pushes Eric.      Who pushes the other person?   expected=Brooklyn predicted=Eric   logp_diff=-0.066
+OK   [CS R2] Note: It is Eric who pushes Brooklyn.      Who pushes the other person?   expected=Eric   predicted=Eric   logp_diff=0.247
+FAIL [PS R1] Note: Eric is pushed by Brooklyn.          Who pushes the other person?   expected=Brooklyn predicted=Eric   logp_diff=-0.154
+FAIL [PS R2] Note: Brooklyn is pushed by Eric.          Who pushes the other person?   expected=Eric   predicted=Brooklyn logp_diff=-0.147
+FAIL [CO R1] Note: It is Eric who Brooklyn pushes.      Who pushes the other person?   expected=Brooklyn predicted=Eric   logp_diff=-0.196
+OK   [CO R2] Note: It is Brooklyn who Eric pushes.      Who pushes the other person?   expected=Eric   predicted=Eric   logp_diff=0.070
+OK   [AS R1] Note: Katherine pulls Adam.                Who pulls the other person?    expected=Katherine predicted=Katherine logp_diff=0.059
+OK   [AS R2] Note: Adam pulls Katherine.                Who pulls the other person?    expected=Adam   predicted=Adam   logp_diff=0.283
+OK   [CS R1] Note: It is Katherine who pulls Adam.      Who pulls the other person?    expected=Katherine predicted=Katherine logp_diff=0.115
+OK   [CS R2] Note: It is Adam who pulls Katherine.      Who pulls the other person?    expected=Adam   predicted=Adam   logp_diff=0.045
+FAIL [PS R1] Note: Adam is pulled by Katherine.         Who pulls the other person?    expected=Katherine predicted=Adam   logp_diff=-0.119
+OK   [PS R2] Note: Katherine is pulled by Adam.         Who pulls the other person?    expected=Adam   predicted=Adam   logp_diff=0.044
+FAIL [CO R1] Note: It is Adam who Katherine pulls.      Who pulls the other person?    expected=Katherine predicted=Adam   logp_diff=-0.090
+OK   [CO R2] Note: It is Katherine who Adam pulls.      Who pulls the other person?    expected=Adam   predicted=Adam   logp_diff=0.040
+OK   [AS R1] Note: Natalie hugs Robert.                 Who hugs the other person?     expected=Natalie predicted=Natalie logp_diff=0.368
+OK   [AS R2] Note: Robert hugs Natalie.                 Who hugs the other person?     expected=Robert predicted=Robert logp_diff=0.462
+OK   [CS R1] Note: It is Natalie who hugs Robert.       Who hugs the other person?     expected=Natalie predicted=Natalie logp_diff=0.212
+OK   [CS R2] Note: It is Robert who hugs Natalie.       Who hugs the other person?     expected=Robert predicted=Robert logp_diff=0.184
+OK   [PS R1] Note: Robert is hugged by Natalie.         Who hugs the other person?     expected=Natalie predicted=Natalie logp_diff=0.000
+FAIL [PS R2] Note: Natalie is hugged by Robert.         Who hugs the other person?     expected=Robert predicted=Natalie logp_diff=-0.226
+OK   [CO R1] Note: It is Robert who Natalie hugs.       Who hugs the other person?     expected=Natalie predicted=Natalie logp_diff=0.002
+FAIL [CO R2] Note: It is Natalie who Robert hugs.       Who hugs the other person?     expected=Robert predicted=Natalie logp_diff=-0.262
+FAIL [AS R1] Note: Eleanor kisses Patrick.              Who kisses the other person?   expected=Eleanor predicted=Patrick logp_diff=-0.109
+OK   [AS R2] Note: Patrick kisses Eleanor.              Who kisses the other person?   expected=Patrick predicted=Patrick logp_diff=0.091
+FAIL [CS R1] Note: It is Eleanor who kisses Patrick.    Who kisses the other person?   expected=Eleanor predicted=Patrick logp_diff=-0.191
+FAIL [CS R2] Note: It is Patrick who kisses Eleanor.    Who kisses the other person?   expected=Patrick predicted=Eleanor logp_diff=-0.032
+OK   [PS R1] Note: Patrick is kissed by Eleanor.        Who kisses the other person?   expected=Eleanor predicted=Eleanor logp_diff=0.006
+OK   [PS R2] Note: Eleanor is kissed by Patrick.        Who kisses the other person?   expected=Patrick predicted=Patrick logp_diff=0.284
+OK   [CO R1] Note: It is Patrick who Eleanor kisses.    Who kisses the other person?   expected=Eleanor predicted=Eleanor logp_diff=0.116
+OK   [CO R2] Note: It is Eleanor who Patrick kisses.    Who kisses the other person?   expected=Patrick predicted=Patrick logp_diff=0.107
+OK   [AS R1] Note: Stella loves Raymond.                Who loves the other person?    expected=Stella predicted=Stella logp_diff=0.432
+OK   [AS R2] Note: Raymond loves Stella.                Who loves the other person?    expected=Raymond predicted=Raymond logp_diff=0.364
+OK   [CS R1] Note: It is Stella who loves Raymond.      Who loves the other person?    expected=Stella predicted=Stella logp_diff=0.266
+OK   [CS R2] Note: It is Raymond who loves Stella.      Who loves the other person?    expected=Raymond predicted=Raymond logp_diff=0.049
+OK   [PS R1] Note: Raymond is loved by Stella.          Who loves the other person?    expected=Stella predicted=Stella logp_diff=0.217
+FAIL [PS R2] Note: Stella is loved by Raymond.          Who loves the other person?    expected=Raymond predicted=Stella logp_diff=-0.121
+OK   [CO R1] Note: It is Raymond who Stella loves.      Who loves the other person?    expected=Stella predicted=Stella logp_diff=0.160
+FAIL [CO R2] Note: It is Stella who Raymond loves.      Who loves the other person?    expected=Raymond predicted=Stella logp_diff=-0.077
+OK   [AS R1] Note: Violet saves Steven.                 Who saves the other person?    expected=Violet predicted=Violet logp_diff=0.107
+OK   [AS R2] Note: Steven saves Violet.                 Who saves the other person?    expected=Steven predicted=Steven logp_diff=0.002
+OK   [CS R1] Note: It is Violet who saves Steven.       Who saves the other person?    expected=Violet predicted=Violet logp_diff=0.042
+OK   [CS R2] Note: It is Steven who saves Violet.       Who saves the other person?    expected=Steven predicted=Steven logp_diff=0.205
+OK   [PS R1] Note: Steven is saved by Violet.           Who saves the other person?    expected=Violet predicted=Violet logp_diff=0.070
+OK   [PS R2] Note: Violet is saved by Steven.           Who saves the other person?    expected=Steven predicted=Steven logp_diff=0.081
+FAIL [CO R1] Note: It is Steven who Violet saves.       Who saves the other person?    expected=Violet predicted=Steven logp_diff=-0.228
+OK   [CO R2] Note: It is Violet who Steven saves.       Who saves the other person?    expected=Steven predicted=Steven logp_diff=0.037
+OK   [AS R1] Note: Penelope rescues Timothy.            Who rescues the other person?  expected=Penelope predicted=Penelope logp_diff=0.283
+FAIL [AS R2] Note: Timothy rescues Penelope.            Who rescues the other person?  expected=Timothy predicted=Penelope logp_diff=-0.205
+OK   [CS R1] Note: It is Penelope who rescues Timothy.  Who rescues the other person?  expected=Penelope predicted=Penelope logp_diff=0.464
+FAIL [CS R2] Note: It is Timothy who rescues Penelope.  Who rescues the other person?  expected=Timothy predicted=Penelope logp_diff=-0.343
+OK   [PS R1] Note: Timothy is rescued by Penelope.      Who rescues the other person?  expected=Penelope predicted=Penelope logp_diff=0.638
+FAIL [PS R2] Note: Penelope is rescued by Timothy.      Who rescues the other person?  expected=Timothy predicted=Penelope logp_diff=-0.057
+OK   [CO R1] Note: It is Timothy who Penelope rescues.  Who rescues the other person?  expected=Penelope predicted=Penelope logp_diff=0.511
+FAIL [CO R2] Note: It is Penelope who Timothy rescues.  Who rescues the other person?  expected=Timothy predicted=Penelope logp_diff=-0.302
+OK   [AS R1] Note: Aurora protects George.              Who protects the other person? expected=Aurora predicted=Aurora logp_diff=0.164
+OK   [AS R2] Note: George protects Aurora.              Who protects the other person? expected=George predicted=George logp_diff=0.242
+FAIL [CS R1] Note: It is Aurora who protects George.    Who protects the other person? expected=Aurora predicted=George logp_diff=-0.416
+OK   [CS R2] Note: It is George who protects Aurora.    Who protects the other person? expected=George predicted=George logp_diff=0.201
+OK   [PS R1] Note: George is protected by Aurora.       Who protects the other person? expected=Aurora predicted=Aurora logp_diff=0.236
+FAIL [PS R2] Note: Aurora is protected by George.       Who protects the other person? expected=George predicted=Aurora logp_diff=-0.180
+FAIL [CO R1] Note: It is George who Aurora protects.    Who protects the other person? expected=Aurora predicted=George logp_diff=-0.154
+OK   [CO R2] Note: It is Aurora who George protects.    Who protects the other person? expected=George predicted=George logp_diff=0.158
+FAIL [AS R1] Note: Hazel chases Edward.                 Who chases the other person?   expected=Hazel  predicted=Edward logp_diff=-0.018
+OK   [AS R2] Note: Edward chases Hazel.                 Who chases the other person?   expected=Edward predicted=Edward logp_diff=0.133
+FAIL [CS R1] Note: It is Hazel who chases Edward.       Who chases the other person?   expected=Hazel  predicted=Edward logp_diff=-0.234
+OK   [CS R2] Note: It is Edward who chases Hazel.       Who chases the other person?   expected=Edward predicted=Edward logp_diff=0.140
+FAIL [PS R1] Note: Edward is chased by Hazel.           Who chases the other person?   expected=Hazel  predicted=Edward logp_diff=-0.002
+OK   [PS R2] Note: Hazel is chased by Edward.           Who chases the other person?   expected=Edward predicted=Edward logp_diff=0.308
+FAIL [CO R1] Note: It is Edward who Hazel chases.       Who chases the other person?   expected=Hazel  predicted=Edward logp_diff=-0.235
+OK   [CO R2] Note: It is Hazel who Edward chases.       Who chases the other person?   expected=Edward predicted=Edward logp_diff=0.218
+OK   [AS R1] Note: Leah finds Anthony.                  Who finds the other person?    expected=Leah   predicted=Leah   logp_diff=0.275
+OK   [AS R2] Note: Anthony finds Leah.                  Who finds the other person?    expected=Anthony predicted=Anthony logp_diff=0.615
+OK   [CS R1] Note: It is Leah who finds Anthony.        Who finds the other person?    expected=Leah   predicted=Leah   logp_diff=0.153
+OK   [CS R2] Note: It is Anthony who finds Leah.        Who finds the other person?    expected=Anthony predicted=Anthony logp_diff=0.613
+FAIL [PS R1] Note: Anthony is found by Leah.            Who finds the other person?    expected=Leah   predicted=Anthony logp_diff=-0.023
+OK   [PS R2] Note: Leah is found by Anthony.            Who finds the other person?    expected=Anthony predicted=Anthony logp_diff=0.274
+FAIL [CO R1] Note: It is Anthony who Leah finds.        Who finds the other person?    expected=Leah   predicted=Anthony logp_diff=-0.229
+OK   [CO R2] Note: It is Leah who Anthony finds.        Who finds the other person?    expected=Anthony predicted=Anthony logp_diff=0.232
+OK   [AS R1] Note: Delilah defends Willow.              Who defends the other person?  expected=Delilah predicted=Delilah logp_diff=0.539
+FAIL [AS R2] Note: Willow defends Delilah.              Who defends the other person?  expected=Willow predicted=Delilah logp_diff=-0.351
+OK   [CS R1] Note: It is Delilah who defends Willow.    Who defends the other person?  expected=Delilah predicted=Delilah logp_diff=0.361
+FAIL [CS R2] Note: It is Willow who defends Delilah.    Who defends the other person?  expected=Willow predicted=Delilah logp_diff=-0.267
+OK   [PS R1] Note: Willow is defended by Delilah.       Who defends the other person?  expected=Delilah predicted=Delilah logp_diff=0.566
+FAIL [PS R2] Note: Delilah is defended by Willow.       Who defends the other person?  expected=Willow predicted=Delilah logp_diff=-0.419
+OK   [CO R1] Note: It is Willow who Delilah defends.    Who defends the other person?  expected=Delilah predicted=Delilah logp_diff=0.413
+FAIL [CO R2] Note: It is Delilah who Willow defends.    Who defends the other person?  expected=Willow predicted=Delilah logp_diff=-0.150
+
+SUMMARY (chance accuracy per question: 50%)
+accuracy: 281/400 = 70.2%
+minimal pairs with both roles correct: 99/200
+per-type accuracy:
+  AS   86/100 = 86.0%
+  CS   73/100 = 73.0%
+  PS   68/100 = 68.0%
+  CO   54/100 = 54.0%
+wall time: 0:04:56.358257
