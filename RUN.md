@@ -1,4 +1,4 @@
-# How to run (design v2)
+# How to run
 
 All scripts auto-detect the device (CUDA if available) and accept
 `--device cuda|mps|cpu`. Run from the repo root, in an env created from
@@ -9,9 +9,8 @@ All scripts auto-detect the device (CUDA if available) and accept
 #    regenerate anytime): 50 sets x (4 types x 2 roles) = 400 sentences
 python src/generate_stimuli.py
 
-# 1. unit normalization stats on the COCA corpus
-#    NOTE: recompute on the server; the local data/rdc_unit_stats.npz is a
-#    1000-sentence pilot version
+# 1. unit normalization stats on the COCA corpus (1,000 sentences
+#    sampled, 888 kept after length filtering)
 python src/rogue_dimension_control.py --device cuda
 #    -> data/rdc_unit_stats.npz + Qwen-Qwen2.5-1.5B_unit_means/sds.tsv
 
@@ -25,15 +24,25 @@ python src/behavioural_check.py --device cuda
 python src/extract_representations.py --device cuda
 #    -> data/representations.npz (~230 MB, gitignored)
 
-# 4a. residual-stream probe: signed vs absolute differences
-python src/residual_probe.py --jobs -1
-#    -> results/residual_probe_results.json + results/figures/residual_probe.png
+# 4. probes (each difference type stored in its own JSON; run from src/
+#    so the utils module is importable in the joblib workers)
+cd src
+python residual_probe.py --jobs -1
+#    -> ../results/residual_signed.json + residual_abs.json  (abs = main)
+python head_probe.py --jobs -1
+#    -> ../results/heads_signed.json + heads_abs.json       (abs = main)
+python residual_probe.py --flip-train-order --jobs -1
+#    -> ../results/residual_flipped.json                    (appendix control)
+python head_probe.py --flip-train-order --jobs -1
+#    -> ../results/heads_flipped.json                       (appendix control)
+#    (the syntax-mean-centered variant and the permutation control are
+#     commented out in the scripts)
 
-# 4b. head-output probe + best-head-vs-residual comparison (--skip-heads-abs
-#     halves the runtime; absolute features are at chance anyway)
-python src/head_probe.py --jobs -1
-#    -> results/head_probe_results.json + results/figures/head_probe_heatmap.png,
-#       head_vs_residual.png
+# 4b. figures (from the JSONs above)
+python make_result_figures.py
+#    -> ../results/figures/residual_abs.png (main),
+#       residual_comparison.png (three-way comparison),
+#       head_heatmap_{signed,abs,flipped}.png, head_vs_residual.png
 ```
 
 Notes:
@@ -44,5 +53,6 @@ Notes:
   `head_probe.py --layers 0,13,27 --limit-heads 3 --limit-folds 4`.
 - Reproducibility: stimuli generation deterministic (SEED=0); unit-stat
   corpus sampling SEED=0; extraction `torch.manual_seed(0)`; classifier
-  and inner-CV seeds fixed (random_state=0). GPU float32 forwards may
-  differ in last bits across devices; accuracies are insensitive to this.
+  and inner-CV seeds fixed (random_state=0).
+- Indices in the result JSONs are 0-based (layers 0-27, heads 0-11);
+  figure axes and the report use 1-based numbering.
