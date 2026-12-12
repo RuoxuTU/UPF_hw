@@ -27,6 +27,8 @@ venv/
 *.log
 *.out
 *.synctex.gz
+*.bbl
+*.blg
 
 # Reference material (large, downloaded from OSF)
 denning_code/
