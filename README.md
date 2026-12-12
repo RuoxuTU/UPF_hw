@@ -15,7 +15,7 @@ design rationale: [report/experiment_design.md](report/experiment_design.md).
 - Residual stream peaks at **71.1%** (layers 13–15): heads extract,
   residual integrates
 - The role signal is a **pure direction**: absolute, syntax-centered
-  absolute, and order-flipped readouts all at chance; shuffled labels 48.6%
+  absolute, and order-flipped readouts all at chance <!-- ; shuffled labels 48.6% (permutation control commented out) -->
 
 ## Repository
 

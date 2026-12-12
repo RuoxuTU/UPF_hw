@@ -25,7 +25,7 @@ python src/behavioural_check.py --device cuda
 python src/extract_representations.py --device cuda
 #    -> data/representations.npz (~230 MB, gitignored)
 
-# 4a. residual-stream probe: signed vs absolute differences + permutation
+# 4a. residual-stream probe: signed vs absolute differences
 python src/residual_probe.py --jobs -1
 #    -> results/residual_probe_results.json + results/figures/residual_probe.png
 

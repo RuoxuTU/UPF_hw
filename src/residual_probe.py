@@ -8,8 +8,7 @@ vocabulary). Classifier: LogisticRegressionCV (inner 5-fold C search,
 
 Difference types, each stored in its own JSON (results/):
   - standard run:        residual_signed.json  (main comparison) and
-                         residual_abs.json    (MAIN result; also carries
-                         the shuffled-label permutation control)
+                         residual_abs.json    (MAIN result)
   - --flip-train-order:  residual_flipped.json (order-randomization control)
   - --centered-abs:      residual_centered.json (syntax-mean-centered abs)
 
@@ -78,13 +77,13 @@ def task_centered_abs(layer, fold_k, tr_idx, te_idx, pairs_idx, stypes, zres,
     return layer, fold_k, acc
 
 
-def task_permutation(layer, fold_k, tr_idx, te_idx, F, y, rng_seed):
-    rng = np.random.default_rng(rng_seed + fold_k)
-    y_perm = y.copy()
-    y_perm[tr_idx] = rng.permutation(y[tr_idx])
-    acc = pc.fit_logreg_fixed(F[tr_idx, layer], y_perm[tr_idx],
-                              F[te_idx, layer], y_perm[te_idx])
-    return layer, fold_k, acc
+# def task_permutation(layer, fold_k, tr_idx, te_idx, F, y, rng_seed):
+#     rng = np.random.default_rng(rng_seed + fold_k)
+#     y_perm = y.copy()
+#     y_perm[tr_idx] = rng.permutation(y[tr_idx])
+#     acc = pc.fit_logreg_fixed(F[tr_idx, layer], y_perm[tr_idx],
+#                               F[te_idx, layer], y_perm[te_idx])
+#     return layer, fold_k, acc
 
 
 def layer_stats(acc_dict, layers, folds, n_tests):
@@ -123,12 +122,12 @@ def main():
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--layers", default=None, help="comma list (smoke tests)")
     ap.add_argument("--limit-folds", type=int, default=None)
-    ap.add_argument("--skip-permutation", action="store_true")
+    # ap.add_argument("--skip-permutation", action="store_true")
     ap.add_argument("--tol", type=float, default=1e-4)
     ap.add_argument("--flip-train-order", action="store_true",
                     help="order-randomization control: negate a random half "
                          "of the training pairs' signed features per fold "
-                         "(signed probe only; abs and permutation skipped)")
+                         "(signed probe only; abs skipped)")
     ap.add_argument("--centered-abs", action="store_true",
                     help="syntax-mean-centering control: remove each sentence "
                          "type's training-set mean before the absolute-"
@@ -198,16 +197,16 @@ def main():
               f"{' (order-flipped)' if args.flip_train_order else ''}: "
               f"{datetime.now() - t0}", flush=True)
 
-    perm_acc = {}
-    if not args.skip_permutation and not args.flip_train_order:
-        rows = Parallel(n_jobs=args.jobs)(
-            delayed(task_permutation)(int(l), int(k), folds[k][2], folds[k][3],
-                                      E["F_resid"], E["y"], 12345)
-            for l in layers for k in range(len(folds))
-        )
-        for layer, fold, acc in rows:
-            perm_acc[(layer, fold)] = acc
-        print(f"  permutation: {datetime.now() - t0}", flush=True)
+    # perm_acc = {}
+    # if not args.skip_permutation and not args.flip_train_order:
+    #     rows = Parallel(n_jobs=args.jobs)(
+    #         delayed(task_permutation)(int(l), int(k), folds[k][2], folds[k][3],
+    #                                   E["F_resid"], E["y"], 12345)
+    #         for l in layers for k in range(len(folds))
+    #     )
+    #     for layer, fold, acc in rows:
+    #         perm_acc[(layer, fold)] = acc
+    #     print(f"  permutation: {datetime.now() - t0}", flush=True)
 
     if args.flip_train_order:
         out = {"metadata": base_metadata(
@@ -223,17 +222,17 @@ def main():
         return
 
     out_signed = {"metadata": base_metadata(E, len(folds)),
-                  "signed": layer_stats(res_acc["signed"], layers, folds, len(layers)),
-                  "permutation": {}}
+                  "signed": layer_stats(res_acc["signed"], layers, folds, len(layers))}
+    #                   "permutation": {}}   # (commented out)
     out_abs = {"metadata": base_metadata(E, len(folds),
                                          "absolute differences, COCA z-scored"),
                "abs": layer_stats(res_acc["abs"], layers, folds, len(layers))}
-    if perm_acc:
-        per_layer = {str(l): float(np.mean([perm_acc[(int(l), k)]
-                                            for k in range(len(folds))]))
-                     for l in layers}
-        out_signed["permutation"]["mean_per_layer_fixedC"] = per_layer
-        out_signed["permutation"]["grand_mean"] = float(np.mean(list(per_layer.values())))
+    # if perm_acc:
+    #     per_layer = {str(l): float(np.mean([perm_acc[(int(l), k)]
+    #                                         for k in range(len(folds))]))
+    #                  for l in layers}
+    #     out_signed["permutation"]["mean_per_layer_fixedC"] = per_layer
+    #     out_signed["permutation"]["grand_mean"] = float(np.mean(list(per_layer.values())))
     with open(out_dir / "residual_signed.json", "w", encoding="utf-8") as f:
         json.dump(out_signed, f, indent=2)
     with open(out_dir / "residual_abs.json", "w", encoding="utf-8") as f:
@@ -241,9 +240,9 @@ def main():
 
     print_summary(out_signed["signed"], layers, "signed")
     print_summary(out_abs["abs"], layers, "abs")
-    if perm_acc:
-        print(f"permutation control grand mean: "
-              f"{out_signed['permutation']['grand_mean']:.1%}")
+    # if perm_acc:
+    #     print(f"permutation control grand mean: "
+    #           f"{out_signed['permutation']['grand_mean']:.1%}")
     print(f"Wrote {out_dir / 'residual_signed.json'} and "
           f"{out_dir / 'residual_abs.json'}")
 

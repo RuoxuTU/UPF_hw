@@ -77,15 +77,15 @@ def fit_logregcv(Xtr, ytr, wtr, Xte, yte, tol=1e-4, seed=0):
     return float(np.mean(clf.predict(Zte) == yte))
 
 
-def fit_logreg_fixed(Xtr, ytr, Xte, yte, seed=0):
-    """Fixed C=1.0 logistic (permutation control only)."""
-    scaler = StandardScaler()
-    Ztr = scaler.fit_transform(Xtr)
-    Zte = scaler.transform(Xte)
-    clf = LogisticRegression(solver="lbfgs", C=1.0, max_iter=2000, tol=1e-4,
-                             random_state=seed)
-    clf.fit(Ztr, ytr)
-    return float(np.mean(clf.predict(Zte) == yte))
+# def fit_logreg_fixed(Xtr, ytr, Xte, yte, seed=0):
+#     """Fixed C=1.0 logistic (permutation control only)."""
+#     scaler = StandardScaler()
+#     Ztr = scaler.fit_transform(Xtr)
+#     Zte = scaler.transform(Xte)
+#     clf = LogisticRegression(solver="lbfgs", C=1.0, max_iter=2000, tol=1e-4,
+#                              random_state=seed)
+#     clf.fit(Ztr, ytr)
+#     return float(np.mean(clf.predict(Zte) == yte))
 
 
 def load_experiment(data_path=None, reps_path=None, stats_path=None):
