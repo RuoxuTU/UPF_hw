@@ -4,8 +4,8 @@ Does a 1.5B unidirectional base model know "who's the agent"? We (me, Gemini Neo
 
 ## TL;DR
 
-- Behavioural check (uniform pseudo-likelihood readout): **281/400 = 70.2%**
-- Main probe (absolute differences, 20-fold joint OOD): the residual
+- Behavioural check: **281/400 = 70.2%**
+- Main probe: the residual
   stream does not decode thematic roles above chance (peak 51.0%); only
   one attention head reaches significance (53.9%,p_Bonferroni=.0055)
 
