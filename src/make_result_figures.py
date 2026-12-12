@@ -1,9 +1,8 @@
 """Regenerate the result figures from the per-difference-type result JSONs.
 
 Reads (all paths relative to the repo root, results/):
-  residual_signed.json, residual_abs.json, residual_flipped.json,
-  residual_centered.json
-  heads_signed.json, heads_abs.json, heads_flipped.json, heads_centered.json
+  residual_signed.json, residual_abs.json, residual_flipped.json
+  heads_signed.json, heads_abs.json, heads_flipped.json
 
 Writes (results/figures/):
   residual_abs.png            absolute-difference residual decoding alone
@@ -13,7 +12,6 @@ Writes (results/figures/):
   head_heatmap_abs.png        head-output heatmaps, one per difference type
   head_heatmap_signed.png
   head_heatmap_flipped.png
-  head_heatmap_centered.png
 
 Usage:  python src/make_result_figures.py
 """
@@ -42,16 +40,14 @@ RESIDUAL_FILES = [
     ("residual_signed.json", "signed"),
     ("residual_abs.json", "abs"),
     ("residual_flipped.json", "signed"),
-    ("residual_centered.json", "centered_abs"),
 ]
 HEADS_FILES = [
     ("heads_signed.json", "heads"),
     ("heads_abs.json", "heads"),
     ("heads_flipped.json", "heads"),
-    ("heads_centered.json", "heads"),
 ]
-LINE_COLORS = [pc.BLUE, pc.ORANGE, pc.OCHRE, pc.MAGENTA]  # signed, abs, flipped, centered
-LINE_LABELS = ["signed", "absolute", "order-flipped", "syntax-centered abs."]
+LINE_COLORS = [pc.BLUE, pc.ORANGE, pc.OCHRE]  # signed, abs, flipped
+LINE_LABELS = ["signed", "absolute", "order-flipped"]
 
 
 def load_layer_means(fname, key):
@@ -207,7 +203,7 @@ def main():
     for (fname, key), outname in zip(
             HEADS_FILES,
             ["head_heatmap_signed.png", "head_heatmap_abs.png",
-             "head_heatmap_flipped.png", "head_heatmap_centered.png"]):
+             "head_heatmap_flipped.png"]):
         head_heatmap(fname, key, outname)
     fig_head_vs_residual()
 

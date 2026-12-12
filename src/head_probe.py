@@ -12,16 +12,17 @@ Difference types, each stored in its own JSON (results/):
                          head-vs-residual comparison and best-head summary)
                          and heads_abs.json (MAIN result)
   - --flip-train-order:  heads_flipped.json (order-randomization control)
-  - --centered-abs:      heads_centered.json (syntax-mean-centered abs)
+  # - --centered-abs:      heads_centered.json (syntax-mean-centered abs)
+  #                          (commented out)
 
 Figures are generated separately from these JSONs by
-src/make_result_figures.py (head_heatmap_{signed,abs,flipped,centered}.png,
+src/make_result_figures.py (head_heatmap_{signed,abs,flipped}.png,
 head_vs_residual.png).
 
 Usage:
     python src/head_probe.py --jobs -1            # standard run
     python src/head_probe.py --flip-train-order --jobs -1
-    python src/head_probe.py --centered-abs --jobs -1
+    # python src/head_probe.py --centered-abs --jobs -1
 """
 
 import argparse
@@ -61,24 +62,24 @@ def task_heads(diff_type, layer, fold_k, tr_idx, te_idx, F, y, w, tol,
     return diff_type, layer, fold_k, accs
 
 
-def task_centered_heads(layer, fold_k, tr_idx, te_idx, pairs_idx, stypes,
-                        zhead, fold_means, y, w, tol):
-    """Syntax-mean-centered absolute difference probe on head outputs
-    (leak-safe: type means come from the training vocab sets only)."""
-    m = fold_means[fold_k]  # {type: [n_layers, n_heads, head_dim]}
-    accs = []
-    for h in range(zhead.shape[2]):
-        ftrs, ftes = [], []
-        for pidx in (tr_idx, te_idx):
-            i = pairs_idx[pidx, 0]
-            j = pairs_idx[pidx, 1]
-            mi = np.stack([m[stypes[x]][layer, h] for x in i])
-            mj = np.stack([m[stypes[x]][layer, h] for x in j])
-            ftrs.append(np.abs((zhead[i, layer, h] - mi) - (zhead[j, layer, h] - mj)))
-        ftr, fte = ftrs
-        accs.append(pc.fit_logregcv(ftr, y[tr_idx], w[tr_idx], fte, y[te_idx], tol=tol))
-    return layer, fold_k, accs
-
+# def task_centered_heads(layer, fold_k, tr_idx, te_idx, pairs_idx, stypes,
+#                         zhead, fold_means, y, w, tol):
+#     """Syntax-mean-centered absolute difference probe on head outputs
+#     (leak-safe: type means come from the training vocab sets only)."""
+#     m = fold_means[fold_k]  # {type: [n_layers, n_heads, head_dim]}
+#     accs = []
+#     for h in range(zhead.shape[2]):
+#         ftrs, ftes = [], []
+#         for pidx in (tr_idx, te_idx):
+#             i = pairs_idx[pidx, 0]
+#             j = pairs_idx[pidx, 1]
+#             mi = np.stack([m[stypes[x]][layer, h] for x in i])
+#             mj = np.stack([m[stypes[x]][layer, h] for x in j])
+#             ftrs.append(np.abs((zhead[i, layer, h] - mi) - (zhead[j, layer, h] - mj)))
+#         ftr, fte = ftrs
+#         accs.append(pc.fit_logregcv(ftr, y[tr_idx], w[tr_idx], fte, y[te_idx], tol=tol))
+#     return layer, fold_k, accs
+# 
 
 def head_stats(acc, layers, heads, n_folds):
     n_head_tests = len(layers) * len(heads)
@@ -123,10 +124,10 @@ def main():
                     help="order-randomization control: negate a random half "
                          "of the training pairs' signed features per fold "
                          "(signed heads only; H3 comparison skipped)")
-    ap.add_argument("--centered-abs", action="store_true",
-                    help="syntax-mean-centering control on head outputs: "
-                         "remove each sentence type's training-set mean "
-                         "before the absolute-difference readout (leak-safe)")
+    # ap.add_argument("--centered-abs", action="store_true",
+    #                 help="syntax-mean-centering control on head outputs: "
+    #                      "remove each sentence type's training-set mean "
+    #                      "before the absolute-difference readout (leak-safe)")
     args = ap.parse_args()
 
     E = pc.load_experiment(args.data, args.reps, args.unit_stats)
@@ -140,53 +141,53 @@ def main():
           flush=True)
 
     # ---------- centered-abs mode ------------------------------------------
-    if args.centered_abs:
-        pairs_idx = E["pairs"][:, :2].astype(int)
-        stypes = np.array(E["sent_types"])
-        zhead = E["zhead"]
-        sent_sets = np.array(E["sent_set_ids"])
-        t0 = datetime.now()
-        fold_means = {}
-        for k, (t_hold, v, tr_idx, te_idx) in enumerate(folds):
-            in_train_vocab = ~((sent_sets // 10) == v)
-            m = {}
-            for t in pc.SENT_TYPES:
-                idx = np.nonzero(in_train_vocab & (stypes == t))[0]
-                m[t] = zhead[idx].mean(axis=0)
-            fold_means[k] = m
-        rows = Parallel(n_jobs=args.jobs)(
-            delayed(task_centered_heads)(int(l), int(k), folds[k][2], folds[k][3],
-                                         pairs_idx, stypes, zhead, fold_means,
-                                         E["y"], E["w"], args.tol)
-            for l in layers for k in range(len(folds))
-        )
-        acc = {}
-        for layer, fold_k, accs in rows:
-            acc[(layer, fold_k)] = accs
-        print(f"  centered heads: {datetime.now() - t0}", flush=True)
-        hs = head_stats(acc, layers, heads, len(folds))
-        best = max(hs, key=lambda k: hs[k]["mean"])
-        out = {"metadata": base_metadata(
-                   E, len(folds),
-                   "absolute difference of syntax-mean-centered head outputs; "
-                   "type means estimated on the training vocab sets only "
-                   "(leak-safe)"),
-               "heads": {f"{l},{h}": hs[(l, h)] for l, h in hs},
-               "best_head_centered": {"layer": best[0], "head": best[1],
-                                      "mean": hs[best]["mean"],
-                                      "p_bonferroni": hs[best]["p_bonferroni"]}}
-        with open(out_dir / "heads_centered.json", "w", encoding="utf-8") as f:
-            json.dump(out, f, indent=2)
-        accs_all = [v["mean"] for v in hs.values()]
-        n_sig = sum(1 for v in hs.values() if v["p_bonferroni"] < 0.05)
-        print(f"\ncentered heads: mean {np.mean(accs_all):.1%}, range "
-              f"{min(accs_all):.1%}-{max(accs_all):.1%}, sig: {n_sig}/{len(hs)}")
-        print(f"best centered head: layer {best[0]}, head {best[1]}, "
-              f"acc {hs[best]['mean']:.1%} (p_bonf={hs[best]['p_bonferroni']:.2e})")
-        print(f"Wrote {out_dir / 'heads_centered.json'}")
-        return
-
-    # ---------- standard / flip mode ---------------------------------------
+#     if args.centered_abs:
+#         pairs_idx = E["pairs"][:, :2].astype(int)
+#         stypes = np.array(E["sent_types"])
+#         zhead = E["zhead"]
+#         sent_sets = np.array(E["sent_set_ids"])
+#         t0 = datetime.now()
+#         fold_means = {}
+#         for k, (t_hold, v, tr_idx, te_idx) in enumerate(folds):
+#             in_train_vocab = ~((sent_sets // 10) == v)
+#             m = {}
+#             for t in pc.SENT_TYPES:
+#                 idx = np.nonzero(in_train_vocab & (stypes == t))[0]
+#                 m[t] = zhead[idx].mean(axis=0)
+#             fold_means[k] = m
+#         rows = Parallel(n_jobs=args.jobs)(
+#             delayed(task_centered_heads)(int(l), int(k), folds[k][2], folds[k][3],
+#                                          pairs_idx, stypes, zhead, fold_means,
+#                                          E["y"], E["w"], args.tol)
+#             for l in layers for k in range(len(folds))
+#         )
+#         acc = {}
+#         for layer, fold_k, accs in rows:
+#             acc[(layer, fold_k)] = accs
+#         print(f"  centered heads: {datetime.now() - t0}", flush=True)
+#         hs = head_stats(acc, layers, heads, len(folds))
+#         best = max(hs, key=lambda k: hs[k]["mean"])
+#         out = {"metadata": base_metadata(
+#                    E, len(folds),
+#                    "absolute difference of syntax-mean-centered head outputs; "
+#                    "type means estimated on the training vocab sets only "
+#                    "(leak-safe)"),
+#                "heads": {f"{l},{h}": hs[(l, h)] for l, h in hs},
+#                "best_head_centered": {"layer": best[0], "head": best[1],
+#                                       "mean": hs[best]["mean"],
+#                                       "p_bonferroni": hs[best]["p_bonferroni"]}}
+#         with open(out_dir / "heads_centered.json", "w", encoding="utf-8") as f:
+#             json.dump(out, f, indent=2)
+#         accs_all = [v["mean"] for v in hs.values()]
+#         n_sig = sum(1 for v in hs.values() if v["p_bonferroni"] < 0.05)
+#         print(f"\ncentered heads: mean {np.mean(accs_all):.1%}, range "
+#               f"{min(accs_all):.1%}-{max(accs_all):.1%}, sig: {n_sig}/{len(hs)}")
+#         print(f"best centered head: layer {best[0]}, head {best[1]}, "
+#               f"acc {hs[best]['mean']:.1%} (p_bonf={hs[best]['p_bonferroni']:.2e})")
+#         print(f"Wrote {out_dir / 'heads_centered.json'}")
+#         return
+# 
+#     # ---------- standard / flip mode ---------------------------------------
     t0 = datetime.now()
     diffs = ["signed"] if args.flip_train_order else ["signed", "abs"]
     flip_seed = 999 if args.flip_train_order else None

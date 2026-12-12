@@ -1,304 +1,217 @@
-\documentclass[10pt]{article}
+\documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{graphicx}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{booktabs}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
+\usepackage{natbib}
+\usepackage{makecell}
 \setlist{nosep,leftmargin=1.2em}
 
-\title{Thematic roles in a unidirectional language model: attention-head
-outputs and residual-stream decoding under joint syntactic and lexical
-hold-out}
-\author{Ruoxu Tu\\ \small DeCoR candidate research exercise}
-\date{December 2026}
+\def\who{Ruoxu Tu}
+\def\email{ruoxutu@shisu.edu.cn}
+\def\subject{DeCoR candidate research exercise}
+\def\title{Probing Thematic Roles in Qwen2.5-1.5B}
+
 
 \begin{document}
-\maketitle
+\noindent To: Prof. Baroni and Dr. Acevedo \\
+By: \who \\
+Subject: \subject \ \-- \title \\
+Date: \today
 
 \section{Hypothesis}
 
-Denning et al.\ (2026) showed that LLMs extract thematic-role information
-(``who did what to whom'') in their \emph{attention heads}---reliably in
-BERT's head outputs, but only weakly in the distributed hidden-unit
-patterns, which were dominated by syntax. Their attention-head analysis
-required bidirectional attention and was therefore restricted to BERT;
-testing unidirectional models was explicitly left as future work, as was
-asking what the heads \emph{write} (their output vectors) rather than
-where they attend. We extend this to a modern unidirectional model,
-Qwen2.5-1.5B (base, no instruction tuning), with one falsifiable
-hypothesis:
+When two sentences contain identical lexical items but assign opposite thematic roles to their subject and object (e.g., \textit{Alice likes Bob.} vs.\ \textit{Bob likes Alice.}), how does a language model internally distinguish them? To address this question within a focused experimental scope, I directly extend \citet{denning2026language}, whose research question and reversible-sentence stimuli closely align with our problem. Specifically, \citet{denning2026language} ask whether pretrained language models can build internal representations of thematic roles. They investigated this question across two experiments. In Experiment 1, they conducted representational similarity analysis (RSA) on 94 active transitive sentences and four derived syntactic conditions, comparing hidden-state cosine similarities. \textbf{Across both bidirectional and causal models, global residual-stream representations were driven primarily by surface syntax and lexical overlap rather than thematic roles.} In Experiment 2, they framed thematic-role decoding as a binary classification task distinguishing cross-structural sentence pairs that share the same thematic roles from pairs with reversed thematic roles. Training linear SVM probes on the hidden-state difference vectors of these same-role versus reversed-role pairs\footnote{“same-role pairs” refer to sentence pairs in which the agent and patient roles are assigned to the same entities (e.g., “The \textbf{man} gave the woman the milk” and “The milk was given to the woman by the \textbf{man}”), whereas “reversed-role pairs” refer to sentence pairs in which the agent and patient roles are swapped (e.g., “The \textbf{man} gave the woman the milk” and “The milk was given to the man by the \textbf{woman}”).}. They found only weak and inconsistent decoding, indicating the \textbf{absence of a generalizable linear thematic-role subspace in the residual stream}. Through probing attention weights among content words in bidirectional BERT, they found \textbf{multiple mid-to-upper-layer heads achieved high accuracy}, with verbs and objects consistently attending more strongly to agents than to patients, and patients attending strongly to agents across structures. \citet{denning2026language} conclude that language models possess localized mechanisms for extracting thematic roles as a temporary scaffold for next-token prediction, but \textbf{this signal is washed out by surface syntax in the aggregated residual}.
 
+\textbf{These findings leave two gaps that directly motivate my follow-up experiment related to the given exercise.} First, \citet{denning2026language}'s attention-head analysis was restricted to BERT and did not test whether attention heads in modern unidirectional language models perform an analogous thematic-role extraction function. Second, scalar attention weights capture only token-to-token routing patterns and do not directly test whether the value-projected output vectors that individual attention heads write into the residual stream linearly encode thematic-role distinctions. Bridging both gaps while returning to our core minimal-pair problem, I test the following hypothesis on the pretrained causal model \texttt{Qwen2.5-1.5B}:
 \begin{quote}
-\textbf{H.} Qwen2.5-1.5B contains specific mid-to-high-layer attention
-heads whose sentence-final \emph{output} vectors (128-d) linearly decode
-whether two sentences share or swap their agent/patient assignment at
-accuracy significantly above chance (50\%) on \emph{unseen} syntactic
-structures and \emph{unseen} vocabulary, and this decoding is stronger
-than that of the same-layer full residual stream (1536-d).
-\end{quote}
-
-Predictions: (P1) head probes exceed chance under joint OOD
-cross-validation; (P2) same-layer residual probes decode more weakly than
-the best heads (the ``local extraction, global dilution'' pattern);
-(P3) a shuffled-label control falls to chance.
-
-\section{Data}
-
-\textbf{Sets.} 50 sets; each set pairs one verb with one name pair, and
-content words (verbs, names) never overlap across sets. Each set has 4
-sentence types $\times$ 2 role assignments (R1: A$\to$B; R2: B$\to$A),
-all with an attention-sink prefix ``Note: '' and a final period (400
-sentences total):
-\begin{center}
 \small
-\begin{tabular}{ll}
-AS active & \texttt{Note: Alice likes Bob.}\\
-CS subject cleft & \texttt{Note: It is Alice who likes Bob.}\\
-PS passive & \texttt{Note: Bob is liked by Alice.}\\
-CO object cleft & \texttt{Note: It is Bob who Alice likes.}\\
-\end{tabular}
-\end{center}
-Names (100 distinct, roughly gender-balanced; multi-token allowed) and
-verbs (50 reversible action/psych verbs) were chosen so no content word
-is shared between sets, which is what makes the vocabulary hold-out
-meaningful.
-
-\textbf{Pairs.} Within each set, the 8 sentences form 24 pairs ($\binom{4}{2}$
-type combinations $\times$ 4 role pairings), 1{,}200 pairs in total,
-balanced 600/600. Pairs fall in four quadrants of (role-consistency,
-surface-name-order-consistency): same-role/same-order (4/set, $y{=}1$),
-swapped-role/same-order (8/set, $y{=}0$), same-role/reversed-order
-(8/set, $y{=}1$), swapped-role/reversed-order (4/set, $y{=}0$). A probe
-that only checks whether the two sentences' name orders match would score
-$4{+}4=8$ of 24 pairs ($\tfrac13$); with training weights 2.0 on the two
-``consistent'' quadrants and 1.0 on the others, that shortcut is locked at
-exactly 50\%, so above-chance accuracy cannot be a name-order artefact.
-A second, latent property of the subtraction order is that within every
-type combination the same-role pairs subtract in one fixed direction
-(12/12) while swapped-role pairs split evenly between the fixed direction
-and its reverse (6/12 vs.\ 6/12); we return to this in Limitations.
-
-\section{Behavioural check}
-
-Because the model is a base LM, the starter's chat-template readout does
-not apply; we use a pseudo-likelihood readout matched to each construction
-(pilots showed that a uniform readout is confounded by surface salience:
-for passives/object clefts the model continues with the surface-subject
-name regardless of role, and for actives a verbatim-repetition penalty
-inverts the uniform paraphrase readout). For AS/CS we compare the
-conditional log-probabilities of ``\emph{X} is the one who \emph{v}s the
-other person.'' for the two names; for PS/CO we compare the two active
-paraphrases ``\emph{A v P}.'' vs.\ ``\emph{P v A}.'', predicting the
-agent of the more probable one.
-
-\textbf{Results: 353/400 = 88.2\%} correct (chance 50\%; per type:
-AS 95\%, CS 75\%, PS 91\%, CO 92\%). The base model behaviourally
-distinguishes the role assignments in every construction, far above
-chance---although not at the ceiling an instruction-tuned model reaches,
-consistent with Denning et al.'s motivation for avoiding prompt-based
-readouts of base models.
+Specific mid-to-upper-layer attention heads in Qwen2.5-1.5B may linearly encode thematic roles in their sentence-final head output vectors, achieving significantly above-chance ($>50\%$) decoding accuracy across unseen syntactic structures and unseen content words, and outperforming the aggregated residual stream at the same layer.
+\end{quote}
+%Because \citet{denning2026language} already established that global residual-stream similarity fails to reflect thematic roles, I skip RSA and focus on the linear-probing experiment.
 
 \section{Method}
+\subsection{Data}
+I create 50 sets of English sentences. Each set contains one verb and two names. Each verb–name combination constitutes a content word group, resulting in 50 content word groups in total. Each content word group is not reused across sets. For each set, I generate eight sentences by combining four sentence types with two role assignments. In R1, Name \textit{A} is the agent and Name \textit{B} is the patient. In R2, their roles are reversed. Every sentence begins with \texttt{"Note: "} to absorb attention-sink effects on the initial tokens \citep{xiao2024efficient} and ends with a period to provide a uniform representation extraction site. The eight sentences generated from the content word group \texttt{[like, Alice, Bob]} are as follows:
+\begin{center}
+\small
+\begin{tabular}{ll ll}
+\multicolumn{2}{c}{\textbf{R1: Alice as Subject}} &
+\multicolumn{2}{c}{\textbf{R2: Bob as Subject}} \\[4pt]
 
-\textbf{Representations.} Each of the 400 bare sentences is fed through the
-model; at the final token (the period) we record (i) the residual-stream
-hidden state of all 28 layers (1536-d) and (ii) each attention head's
-output (input to the layer's $o_\mathrm{proj}$, reshaped to 12 heads
-$\times$ 128-d, i.e., 336 heads). Activations are z-scored per dimension
-with means/SDs estimated on 1{,}000 sampled COCA sentences
-(888 kept after length filtering; rogue-dimension
-control; Timkey \& van Schijndel 2021).
+AS (active simple) & {Note: Alice likes Bob.} &
+{Note: Bob likes Alice.} \\
 
-\textbf{Features.} For each pair $(S_1, S_2)$ we use the \emph{signed}
-difference $\tilde v(S_1)-\tilde v(S_2)$ (main analysis, following Denning
-et al.'s implementation) and, as a comparison, the absolute difference
-$|\tilde v(S_1)-\tilde v(S_2)|$.
+CS (subject cleft) & {Note: It is Alice who likes Bob.} &
+{Note: It is Bob who likes Alice.} \\
 
-\textbf{Cross-validation.} 20-fold joint hold-out: 4 folds over the held-out
-sentence type (AS/CS/PS/CO) $\times$ 5 folds over vocabulary (10 unseen
-sets). Each fold trains on 480 pairs (40 sets, pairs among the 3
-non-held-out types) and tests on 120 pairs (the 10 unseen sets, pairs
-involving the held-out type). Test pairs therefore combine an \emph{unseen
-sentence type} with \emph{unseen names and verbs}, and their type
-combinations were never observed in training.
+PS (passive simple) & {Note: Bob is liked by Alice.} &
+{Note: Alice is liked by Bob.} \\
 
-\textbf{Classifier.} L2 logistic regression with an inner cross-validated
-$C$ search (LogisticRegressionCV, unified grid $\log C\in[-2,2]$, 5
-stratified inner folds), identical for 128-d heads and the 1536-d residual
-so the high-dimensional residual is not unfairly regularized;
-$y$-weights follow the 2.0:1.0 shortcut-locking scheme. Statistics:
-one-sample $t$-tests over folds vs.\ 50\%, Bonferroni-corrected across
-layers (28) and heads (336); a shuffled-label permutation control (fixed
-$C$) on the residual stream.
+CO (object cleft) & {Note: It is Bob who Alice likes.} &
+{Note: It is Alice who Bob likes.}
+\end{tabular}
+\end{center}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Thematic Role} 
+& \textbf{Same Name Order} 
+& \textbf{Reversed Name Order} \\
+\midrule
+
+\textbf{Same Role} ($y=1$) 
+&
+\makecell[l]{
+$(\mathrm{AS}_{\mathrm{R1}}, \mathrm{CS}_{\mathrm{R1}})$\\
+$(\mathrm{PS}_{\mathrm{R1}}, \mathrm{CO}_{\mathrm{R1}})$\\
+$(\mathrm{AS}_{\mathrm{R2}}, \mathrm{CS}_{\mathrm{R2}})$\\
+$(\mathrm{PS}_{\mathrm{R2}}, \mathrm{CO}_{\mathrm{R2}})$
+}
+&
+\makecell[l]{
+$(\mathrm{AS}_{\mathrm{R1}}, \mathrm{PS}_{\mathrm{R1}})$,
+$(\mathrm{AS}_{\mathrm{R1}}, \mathrm{CO}_{\mathrm{R1}})$\\
+$(\mathrm{CS}_{\mathrm{R1}}, \mathrm{PS}_{\mathrm{R1}})$,
+$(\mathrm{CS}_{\mathrm{R1}}, \mathrm{CO}_{\mathrm{R1}})$\\
+$(\mathrm{AS}_{\mathrm{R2}}, \mathrm{PS}_{\mathrm{R2}})$,
+$(\mathrm{AS}_{\mathrm{R2}}, \mathrm{CO}_{\mathrm{R2}})$\\
+$(\mathrm{CS}_{\mathrm{R2}}, \mathrm{PS}_{\mathrm{R2}})$,
+$(\mathrm{CS}_{\mathrm{R2}}, \mathrm{CO}_{\mathrm{R2}})$
+}
+\\
+\midrule
+
+\textbf{Reversed Role} ($y=0$)
+&
+\makecell[l]{
+$(\mathrm{AS}_{\mathrm{R1}}, \mathrm{PS}_{\mathrm{R2}})$,
+$(\mathrm{AS}_{\mathrm{R1}}, \mathrm{CO}_{\mathrm{R2}})$\\
+$(\mathrm{CS}_{\mathrm{R1}}, \mathrm{PS}_{\mathrm{R2}})$,
+$(\mathrm{CS}_{\mathrm{R1}}, \mathrm{CO}_{\mathrm{R2}})$\\
+$(\mathrm{PS}_{\mathrm{R1}}, \mathrm{AS}_{\mathrm{R2}})$,
+$(\mathrm{PS}_{\mathrm{R1}}, \mathrm{CS}_{\mathrm{R2}})$\\
+$(\mathrm{CO}_{\mathrm{R1}}, \mathrm{AS}_{\mathrm{R2}})$,
+$(\mathrm{CO}_{\mathrm{R1}}, \mathrm{CS}_{\mathrm{R2}})$
+}
+&
+\makecell[l]{
+$(\mathrm{AS}_{\mathrm{R1}}, \mathrm{CS}_{\mathrm{R2}})$\\
+$(\mathrm{PS}_{\mathrm{R1}}, \mathrm{CO}_{\mathrm{R2}})$\\
+$(\mathrm{CS}_{\mathrm{R1}}, \mathrm{AS}_{\mathrm{R2}})$\\
+$(\mathrm{CO}_{\mathrm{R1}}, \mathrm{PS}_{\mathrm{R2}})$
+}
+\\
+\bottomrule
+\end{tabular}
+\caption{Distribution of the 24 cross-structural sentence pairs within each set by thematic-role consistency and surface name order.}
+\label{tab:pair_matrix}
+\end{table}
+Pairing these eight sentences with one another, while excluding pairs that share the same syntactic structure and differ only in the positions of the participants (e.g., AS\_R1 and AS\_R2), yields 24 cross-structural pairs per set, as shown in Table~\ref{tab:pair_matrix}. Across all 50 sets, this results in a total of 1,200 cross-structural pairs. We can see that the four cells are not evenly distributed along the diagonal. This creates a potential shortcut that a classifier relying solely on name order could predict (y=0) whenever the name order remains unchanged or (y=1) whenever it flips. Under this strategy, the classifier would correctly predict 16 out of 24 pairs (8 + 8), \textbf{achieving 66.7\% accuracy without learning the underlying structural relationships}. To eliminate this confound, I assign a weight of 2.0 to each structure combination that contributes only four pairs to the matrix, and a weight of 1.0 to the remaining combinations. This adjustment equalizes the weighted counts across all four cells (8.0 each), reducing the accuracy of the name-order-based heuristic to 50\%.
+\subsection{Representation Extraction}
+In this step, \citet{denning2026language} normalize each hidden unit to avoid the influence of rogue dimensions \citep{timkey2021all}. Following their approach, I pass the natural English reference sentences from the Corpus of Contemporary American English (COCA) provided in their repository through Qwen2.5-1.5B in evaluation mode. Representations are extracted at the final token position of each sentence. From these COCA reference activations, I compute the dimension-wise mean $\mu_{\text{ref}}$ and standard deviation $\sigma_{\text{ref}}$ for every hidden unit.
+
+I then pass all 400 stimulus sentences through Qwen2.5-1.5B and extract two sets of representations at the sentence-final period token (\texttt{.}) across all 28 Transformer layers:
+\begin{itemize}
+    \item \textbf{Residual stream ($h_l \in \mathbb{R}^{1536}$):} the hidden-state output vector at the end of each Transformer block $l \in \{1, \dots, 28\}$.
+    \item \textbf{Attention head outputs ($z_{l,h} \in \mathbb{R}^{128}$):} the value-projected output vector of each individual head $h \in \{1, \dots, 12\}$ immediately prior to the output projection (\texttt{o\_proj}) that sums head contributions into the residual stream.
+\end{itemize}
+Finally, each extracted vector $z$ is z-score normalized dimension-by-dimension using the COCA statistics:
+\begin{equation}
+    \tilde{\mathbf{z}} = \frac{\mathbf{z} - \mu_{\text{ref}}}{\sigma_{\text{ref}} + \epsilon},
+\end{equation}
+where $\epsilon = 10^{-8}$ guards against division by zero on near-constant units. Computing $\mu_{\text{ref}}$ and $\sigma_{\text{ref}}$ from external natural text captures the model's baseline rogue-dimension scale while avoiding cross-fold data leakage.
+\subsection{Probing}
+I represent each sentence pair (pairs in Table~\ref{tab:pair_matrix}) by the element-wise absolute difference between the two COCA-normalized sentence vectors\footnote{In Denning et al.'s current realeased code, their input is the signed difference between the two vectors. I tested both signed and absolute differences plus two more variants (syntax-mean-centered absolute difference and order-flipped absolute difference). The results are reported in the Appendix. Also, I emailed Denning and he confirmed that the absolute difference is the final input for their probe, so I used the absolute difference as the input to my probe.}:
+\begin{equation}
+\mathbf{x} = \left|\tilde{\mathbf{z}}(S_1)-\tilde{\mathbf{z}}(S_2)\right|.
+\end{equation}
+This feature records how much the two sentences differ on each dimension. The probe is trained to classify each pair as having the same agent–patient assignment (y=1) or reversed assignments (y=0).
+
+I train separate L2-regularized logistic regression probes for each residual-stream layer and each attention head. Evaluation uses 20 outer folds. In each fold, one sentence type and one group of 10 vocabulary sets are held out. The probe is trained on 480 pairs from the other 40 sets and tested on 120 pairs from the held-out sets that involve the held-out sentence type.
+
+The feature scaler is fitted on the outer training data and then applied to the test data. I select the regularization strength from five candidate values using stratified five-fold cross-validation within the training data. Training examples receive the sample weights specified by the pair design. I measure performance as test-set accuracy, with 50\% as the chance level.
 
 \section{Results}
+\subsection{Behavioral Check}
+I evaluate the model’s ability to identify the agent in each stimulus sentence using a pseudo-likelihood comparison. For each of the 400 sentences, I score two candidate continuations: “[agent] is the one who [verb] the other person” and “[patient] is the one who [verb] the other person.” The continuation format is the same for all four sentence types. The model predict the agent as the person whose continuation has the higher mean log-probability.
+
+The model identifies the agent correctly in 281/400 cases (70.2\%). Accuracy by sentence type is [AS: 86.0\%], [CS: 73.0\%], [PS: 68.0\%], and [CO: 54.0\%]. Both role assignments within a set and sentence type are correct in 99/200 minimal pairs.
+\subsection{Probing}
+The findings provide limited support for the hypothesis. As shown in Figure~\ref{fig:probing}, in the decoder-only Qwen2.5-1.5B, the residual-stream probes did not decode thematic roles significantly above chance, consistent with \citet{denning2026language}'s finding for BERT. Among the 336 attention heads, only one was significant after Bonferroni correction, reaching 53.9\% accuracy. Although this result passes the corrected significance threshold, the improvement over chance is small and is confined to a single head. It therefore offers weak evidence that thematic role information is linearly decodable from a specific head output. In contrary, Denning et al. found evidence of robust decoding across multiple heads in BERT. Therefore, the result here is weakly compatible with the possibility that role information is more accessible in an individual head output than in the aggregated residual streamr.
 
 \begin{figure}[t]
   \centering
   \begin{minipage}{0.48\textwidth}
-    \includegraphics[width=\textwidth]{../results/figures/residual_probe.png}
+    \includegraphics[width=\textwidth]{../results/figures/residual_abs.png}
   \end{minipage}\hfill
   \begin{minipage}{0.48\textwidth}
-    \includegraphics[width=\textwidth]{../results/figures/head_readout_ladder.png}
+    \includegraphics[width=\textwidth]{../results/figures/head_heatmap_abs.png}
   \end{minipage}
-  \caption{The readout ladder on the residual stream (left, mean over 20
-  joint OOD folds) and on the attention-head outputs (right, mean over
-  the 12 heads of each layer). The role-aligned signed difference
-  decodes from layer 1 on and peaks at layers 13--15 (71.1\%,
-  $p_{\mathrm{bonf}}<10^{-8}$; heads 68.0\% at layer 16), while the
-  absolute-difference, syntax-mean-centered absolute-difference,
-  order-flipped, and shuffled-label readouts all stay at chance in both
-  components.}
-  \label{fig:resid}
+  \caption{Absolute-difference probe accuracy for the residual stream (left) and the 336 attention heads (right).}
+  \label{fig:probing}
 \end{figure}
 
-\begin{figure}[t]
-  \centering
-  \begin{minipage}{0.48\textwidth}
-    \includegraphics[width=\textwidth]{../results/figures/head_probe_heatmap.png}
-  \end{minipage}\hfill
-  \begin{minipage}{0.48\textwidth}
-    \includegraphics[width=\textwidth]{../results/figures/head_vs_residual.png}
-  \end{minipage}
-  \caption{Left: head-output decoding (signed differences), 12 heads
-  $\times$ 28 layers; 57/336 heads significant after Bonferroni, best head
-  layer 16 head 2 (68.0\%, $p_{\mathrm{bonf}}=1.5{\times}10^{-7}$). Right:
-  best head vs.\ same-layer residual per layer; early heads
-  $\geq$ residual (significantly at layers 2, 4--6), from layer 8 the
-  residual integrates the signal and exceeds any single head.}
-  \label{fig:heads}
-\end{figure}
+\section{Conclusion and Limitations}
+In this mini project, the behavioral check showed that Qwen2.5-1.5B can often identify thematic roles, but its performance is uneven across constructions. The probing provide limited support for the proposed hypothesis. For residual-stream accuracy, no layer is significantly above chance, which is consistent with Denning et al.'s finding of weak or inconsistent thematic-role decoding from residual-stream representations. Among the attention heads tested, only one mid-layer head reached significance, but its improvement over chance is small and is isolated to one head. It therefore offers preliminary evidence that a specific head output in Qwen2.5-1.5B support above-chance linear decoding, but it does not show as robust decoding across multiple heads as in Denning et al.'s work.
 
-\textbf{P1 (heads decode above chance under joint OOD): confirmed.}
-57 of 336 heads are individually significant after Bonferroni (109 above
-55\%); the best head reaches 68.0\% ($p_{\mathrm{bonf}}=1.5\times10^{-7}$)
-on pairs whose names, verbs, and one of the two sentence types were never
-seen in training. Sentence-final head outputs---the vectors heads actually
-write, not their attention weights---linearly encode role consistency in a
-unidirectional model, extending Denning et al.'s BERT finding.
-
-\textbf{The residual stream also decodes roles.} Signed-difference probes
-on the full residual are at chance at layer 0 (49.0\%), rise from layer 1,
-and are significant (Bonferroni) from layer 8 onward, peaking at layers
-13--15 (71.1/70.5/71.0\%, $p_{\mathrm{bonf}}\le10^{-8}$; per-fold range
-58--81\% at layer 14). Role information is linearly available in the
-residual stream of a 1.5B model---substantially more than Denning et al.\
-found in their models' hidden units.
-
-\textbf{P2 (heads stronger than residual): only partially supported.}
-In early layers (2, 4--6) the best head decodes significantly better than
-the same-layer residual ($p<0.05$, Wilcoxon over folds); from layer 8 on,
-the residual---which aggregates all heads and the MLP outputs---exceeds
-any single head. The pattern is ``heads extract, residual integrates''
-rather than global dilution: what heads write is retained, and the
-residual peaks where the best heads live (layers 13--16).
-
-\textbf{The role signal is a pure direction.} Figure~\ref{fig:resid}
-stacks the readouts into a ladder: the role-aligned signed difference
-decodes up to 71.1\%, while every direction-blind variant sits at
-chance---absolute differences (residual peak 51.0\%; heads 42.5--53.9\%),
-syntax-mean-centered absolute differences (residual 43.4--51.0\%, all
-$p_{\mathrm{bonf}}=1.0$; heads overall mean 49.3\%, best 56.7\%, 3/336
-marginally significant), and signed differences with a random half of the
-training pairs negated (residual 45.2--52.3\%; heads overall mean 50.2\%,
-0/336 significant). Shuffled training labels also fall to chance (48.6\%
-grand mean), ruling out pipeline leakage. The role-consistency signal
-therefore lives exclusively in the \emph{aligned direction} of the
-representation difference---from the B-agent sentence state to the
-A-agent sentence state---with no magnitude component in the residual
-subspace; signed differences with the role-aligned order are the correct
-feature, matching Denning et al.'s implementation choice.
-
-\section{Interpretation}
-
-A 1.5B base model trained only on word prediction linearly encodes
-thematic-role consistency in the sentence-final representations of four
-constructions, in two components at once: specific attention-head outputs
-(up to 68\%) and the residual stream (up to 71\%), with the information
-readable on sentences combining unseen constructions with unseen words.
-The finding contrasts with Denning et al.\ in an instructive way: in
-their models, heads captured roles while hidden units did not; in
-Qwen2.5-1.5B the head information \emph{survives} in the residual stream
-and even peaks there (layers 13--15). Whether this reflects the model
-scale, architecture (GQA, deeper residual integration), or our
-signed-difference features is open---the signed/absolute comparison shows
-feature choice alone can flip a probe from ceiling to chance, which
-cautions against reading their hidden-unit null result (SVM on
-difference features) as absence of information. Behaviourally, the same
-model answers role questions in all four constructions at 88.2\%,
-consistent with the representation being usable downstream.
-
-\section{Limitations and proposed controls}
-
-One model (1.5B, one family); a fuller study should replicate across
-scales and families. Linear probes are a lower bound on extractable
-information; nonlinear readouts may do better (though the signed/absolute
-contrast suggests linear direction carries the signal). Decodability does
-not imply causal use: patching or ablating the identified heads and
-re-running the behavioural check is the necessary causal control. The
-behavioural readout is construction-matched by design (a uniform readout
-is confounded by surface salience in base models); an instruction-tuned
-model with the starter's chat-template check would complement it. Fold
-statistics could be tightened with permutation-based $p$-values rather
-than $t$-tests, and the inner $C$ search could be extended. Finally, the
-stimuli use 50 verbs and 100 names with no cross-set lexical overlap;
-larger and more diverse vocabularies (and non-English) would test how far
-the OOD claim generalizes.
-
-One further caveat concerns the subtraction order itself. The
-role-aligned design implies a latent type-order asymmetry: within every
-sentence-type combination the same-role pairs always subtract in one
-fixed direction (12/12 per set), while the swapped-role pairs split
-evenly between the fixed direction and its reverse (6/12 each). A probe
-that learned only the syntax-direction sign could therefore reach a 75\%
-ceiling (100\% on same-role, 50\% on swapped-role pairs) without any role
-knowledge, and our observed peak of 71.1\% cannot by itself exclude a
-partial contribution of this shortcut. Fully balancing the subtraction
-directions is not an option for a linear probe: it would negate half of
-the swapped-role features and thereby destroy the role direction the
-probe reads---which is exactly what the order-flip control demonstrates
-by collapsing accuracy to chance. A dedicated sign-shortcut ablation
-(e.g., training probes on sign-only synthetic labels) belongs in a fuller
-study.
+There are three limitations to this exploratory mini project. First, the stimuli only cover four senence types and 50 lexical sets, which is a small sample. Second, I tested only in one causal model, so if I want to generalize the findings and compare the decoding performance across bidirectional and unidirectional models, more models should be tested. Third, self-compiled stimuli should be validated by human participants to ensure that the intended thematic roles can be reliably idenified.
 
 \section{AI tool statement}
 
-Claude Code (an AI coding assistant) was used for: environment setup,
-iteration on the experimental design, code scaffolding and debugging, and
-drafting this report. All outputs were checked: the probe pipeline's
-internal nulls behaved as they must (layer 0 at exactly chance; shuffled
-labels at 48.6\%); behavioural readout choices were validated by pilot
-comparisons that exposed two confounded alternatives, which are documented
-in the code; dataset balance and the pair taxonomy were asserted in the
-generator (50 sets, 600/600 labels, 2.0:1.0 weighting verified to lock the
-name-order shortcut at 50\%); and every reported number was reproduced from
-the committed scripts with fixed seeds. All experimental decisions and
-their rationale are in \texttt{report/experiment\_design.md} and were
-reviewed by the author.
 
 \smallskip
-\noindent\textbf{Code and data:} scripts in \texttt{src/}, stimuli in
-\texttt{data/stimuli.json}, results in \texttt{results/}, run instructions
-in \texttt{RUN.md}; dependencies pinned in \texttt{requirements.txt}.
+\noindent\textbf{Code and data:} \url{https://github.com/RuoxuTU/UPF_hw}
 
-\section*{References}
-\begingroup
-\small
-Denning, J., Fedorenko, E., \& Blank, I. A. (2026). Do large language
-models know who did what to whom? \emph{PsyArXiv}.\\
-Timkey, W., \& van Schijndel, M. (2021). All bark and no bite: Rogue
-dimensions in transformer language models obscure representational quality.
-\emph{EMNLP}.\\
-Alain, G., \& Bengio, Y. (2016). Understanding intermediate layers using
-linear classifier probes. \emph{ICLR Workshop}.\\
-Belinkov, Y. (2022). Probing classifiers: Promises, shortcomings, and
-advances. \emph{Computational Linguistics} 48(1).\\
-Hewitt, J., \& Liang, P. (2019). Designing and interpreting probes with
-control tasks. \emph{EMNLP}.\\
-Xiao, G., Tian, Y., Chen, B., Han, S., \& Lewis, M. (2023). Efficient
-streaming language models with attention sinks. \emph{ICLR}.
-\endgroup
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\section{Appendix}
+\paragraph{Different difference variants for probing.}
+I first tested signed differences because the version of Denning et al.'s code that I initially inspected used the feature $\mathbf{z}(S_1)-\mathbf{z}(S_2)$. In my implementation, the order of the two sentences was fixed by the pair table: $S_1$ was the first sentence listed and $S_2$ the second. For example, a same-role pair could be represented as $\mathrm{AS}{R1}-\mathrm{CS}{R1}$, whereas a reversed-role pair could be represented as $\mathrm{AS}{R1}-\mathrm{PS}{R2}$. The order was specified by the table rather than randomized.
+
+As shown in Figure \ref{fig:appendix_residual}, mean accuracy with signed differences across residual-stream layers was 60.4\% (range: 49.0--71.1\%), with 21 of 28 layers surviving Bonferroni correction. In Figure \ref{fig:appendix_heads}, 57 of 336 heads survived correction. However, the sign of each feature dimension only indicates which sentence, under the chosen $S_1/S_2$ order, had the larger activation on that dimension. Since the labels distinguish same-role from reversed-role pairs, this sign has no straightforward, independently defined semantic interpretation.
+
+I therefore ran two more difference variants. First, for the order-randomization control, I multiplied the signed feature vectors of a random half of the training pairs by $-1$, leaving the test features and labels unchanged. This is equivalent to reversing the subtraction order for those training pairs. Mean accuracy then fell to 49.2\% across residual-stream layers and 50.2\% across attention heads; no layer or head remained significant. This indicates that the signed-difference results depended on a consistent pair-order convention.
+
+Second, in the syntax-mean-centred analysis, I subtracted each sentence type's mean representation, estimated from the training vocabulary sets in each fold, from each sentence vector. I then computed the absolute difference between the two centred vectors. Residual-stream accuracy averaged 48.3\%, with no layer surviving correction. Attention-head accuracy averaged 49.4\%; three of the 336 heads survived correction, although the overall mean remained near chance. Thus, removing the average representation associated with each sentence type eliminated above-chance decoding in the residual stream and left only a small number of significant heads.
+
+Finally, Denning confirmed in his reply that the absolute difference was the intended feature in the final version of his probe. I therefore use absolute differences in the main analysis. This representation is invariant to whether $S_1$ or $S_2$ is listed first and avoids assigning a semantic interpretation to an arbitrary subtraction sign.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../results/figures/residual_comparison.png}
+  \caption{Residual-stream decoding accuracy for the four difference
+  variants: signed, absolute, order-flipped, and syntax-mean-centered
+  absolute.}
+  \label{fig:appendix_residual}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \begin{minipage}{0.48\textwidth}
+    \includegraphics[width=\textwidth]{../results/figures/head_heatmap_signed.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \includegraphics[width=\textwidth]{../results/figures/head_heatmap_abs.png}
+  \end{minipage}
+
+  \begin{minipage}{0.48\textwidth}
+    \includegraphics[width=\textwidth]{../results/figures/head_heatmap_flipped.png}
+  \end{minipage}
+  \caption{Attention-head decoding accuracy for the four difference
+  variants (top left: signed; top right: absolute; bottom left:
+  order-flipped; bottom right: syntax-mean-centered absolute).}
+  \label{fig:appendix_heads}
+\end{figure}
 
 \end{document}

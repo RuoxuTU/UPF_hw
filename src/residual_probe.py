@@ -10,7 +10,8 @@ Difference types, each stored in its own JSON (results/):
   - standard run:        residual_signed.json  (main comparison) and
                          residual_abs.json    (MAIN result)
   - --flip-train-order:  residual_flipped.json (order-randomization control)
-  - --centered-abs:      residual_centered.json (syntax-mean-centered abs)
+  # - --centered-abs:      residual_centered.json (syntax-mean-centered abs)
+  #                          (commented out)
 
 Figures are generated separately from these JSONs by
 src/make_result_figures.py (residual_abs.png, residual_comparison.png).
@@ -18,7 +19,7 @@ src/make_result_figures.py (residual_abs.png, residual_comparison.png).
 Usage:
     python src/residual_probe.py --jobs -1            # standard run
     python src/residual_probe.py --flip-train-order --jobs -1
-    python src/residual_probe.py --centered-abs --jobs -1
+    # python src/residual_probe.py --centered-abs --jobs -1
 """
 
 import argparse
@@ -53,30 +54,30 @@ def task(diff_type, layer, fold_k, tr_idx, te_idx, F, y, w, tol, flip_seed=None)
     return diff_type, layer, fold_k, acc
 
 
-def task_centered_abs(layer, fold_k, tr_idx, te_idx, pairs_idx, stypes, zres,
-                      fold_means, y, w, tol):
-    """Syntax-mean-centered absolute difference probe (leak-safe).
-
-    Each sentence's z-scored vector is centered by the mean of its sentence
-    type, where the type means are computed on the TRAINING vocab sets of
-    that fold only; the pair feature is the absolute difference of the two
-    centered vectors.
-    """
-    m = fold_means[fold_k]  # {type: [n_layers, hidden]}
-
-    def feat(pidx):
-        i = pairs_idx[pidx, 0]
-        j = pairs_idx[pidx, 1]
-        mi = np.stack([m[stypes[x]][layer] for x in i])
-        mj = np.stack([m[stypes[x]][layer] for x in j])
-        return np.abs((zres[i, layer] - mi) - (zres[j, layer] - mj))
-
-    ftr = feat(tr_idx)
-    fte = feat(te_idx)
-    acc = pc.fit_logregcv(ftr, y[tr_idx], w[tr_idx], fte, y[te_idx], tol=tol)
-    return layer, fold_k, acc
-
-
+# def task_centered_abs(layer, fold_k, tr_idx, te_idx, pairs_idx, stypes, zres,
+#                       fold_means, y, w, tol):
+#     """Syntax-mean-centered absolute difference probe (leak-safe).
+# 
+#     Each sentence's z-scored vector is centered by the mean of its sentence
+#     type, where the type means are computed on the TRAINING vocab sets of
+#     that fold only; the pair feature is the absolute difference of the two
+#     centered vectors.
+#     """
+#     m = fold_means[fold_k]  # {type: [n_layers, hidden]}
+# 
+#     def feat(pidx):
+#         i = pairs_idx[pidx, 0]
+#         j = pairs_idx[pidx, 1]
+#         mi = np.stack([m[stypes[x]][layer] for x in i])
+#         mj = np.stack([m[stypes[x]][layer] for x in j])
+#         return np.abs((zres[i, layer] - mi) - (zres[j, layer] - mj))
+# 
+#     ftr = feat(tr_idx)
+#     fte = feat(te_idx)
+#     acc = pc.fit_logregcv(ftr, y[tr_idx], w[tr_idx], fte, y[te_idx], tol=tol)
+#     return layer, fold_k, acc
+# 
+# 
 # def task_permutation(layer, fold_k, tr_idx, te_idx, F, y, rng_seed):
 #     rng = np.random.default_rng(rng_seed + fold_k)
 #     y_perm = y.copy()
@@ -128,10 +129,10 @@ def main():
                     help="order-randomization control: negate a random half "
                          "of the training pairs' signed features per fold "
                          "(signed probe only; abs skipped)")
-    ap.add_argument("--centered-abs", action="store_true",
-                    help="syntax-mean-centering control: remove each sentence "
-                         "type's training-set mean before the absolute-"
-                         "difference readout (leak-safe; dedicated run)")
+    # ap.add_argument("--centered-abs", action="store_true",
+    #                 help="syntax-mean-centering control: remove each sentence "
+    #                      "type's training-set mean before the absolute-"
+    #                      "difference readout (leak-safe; dedicated run)")
     args = ap.parse_args()
 
     E = pc.load_experiment(args.data, args.reps, args.unit_stats)
@@ -144,43 +145,43 @@ def main():
           f"{int((1 - E['y']).sum())}); folds: {len(folds)}", flush=True)
 
     # ---------- centered-abs mode ------------------------------------------
-    if args.centered_abs:
-        pairs_idx = E["pairs"][:, :2].astype(int)
-        stypes = np.array(E["sent_types"])
-        zres = E["zres"]
-        sent_sets = np.array(E["sent_set_ids"])
-        t0 = datetime.now()
-        fold_means = {}
-        for k, (t_hold, v, tr_idx, te_idx) in enumerate(folds):
-            in_train_vocab = ~((sent_sets // 10) == v)
-            m = {}
-            for t in pc.SENT_TYPES:
-                idx = np.nonzero(in_train_vocab & (stypes == t))[0]
-                m[t] = zres[idx].mean(axis=0)
-            fold_means[k] = m
-        rows = Parallel(n_jobs=args.jobs)(
-            delayed(task_centered_abs)(int(l), int(k), folds[k][2], folds[k][3],
-                                       pairs_idx, stypes, zres, fold_means,
-                                       E["y"], E["w"], args.tol)
-            for l in layers for k in range(len(folds))
-        )
-        acc = {}
-        for layer, fold_k, a in rows:
-            acc[(layer, fold_k)] = a
-        print(f"  centered abs: {datetime.now() - t0}", flush=True)
-        out = {"metadata": base_metadata(
-                   E, len(folds),
-                   "absolute difference of syntax-mean-centered residuals; "
-                   "type means estimated on the training vocab sets only "
-                   "(leak-safe)"),
-               "centered_abs": layer_stats(acc, layers, folds, len(layers))}
-        with open(out_dir / "residual_centered.json", "w", encoding="utf-8") as f:
-            json.dump(out, f, indent=2)
-        print_summary(out["centered_abs"], layers, "centered abs")
-        print(f"Wrote {out_dir / 'residual_centered.json'}")
-        return
-
-    # ---------- standard / flip mode ---------------------------------------
+#     if args.centered_abs:
+#         pairs_idx = E["pairs"][:, :2].astype(int)
+#         stypes = np.array(E["sent_types"])
+#         zres = E["zres"]
+#         sent_sets = np.array(E["sent_set_ids"])
+#         t0 = datetime.now()
+#         fold_means = {}
+#         for k, (t_hold, v, tr_idx, te_idx) in enumerate(folds):
+#             in_train_vocab = ~((sent_sets // 10) == v)
+#             m = {}
+#             for t in pc.SENT_TYPES:
+#                 idx = np.nonzero(in_train_vocab & (stypes == t))[0]
+#                 m[t] = zres[idx].mean(axis=0)
+#             fold_means[k] = m
+#         rows = Parallel(n_jobs=args.jobs)(
+#             delayed(task_centered_abs)(int(l), int(k), folds[k][2], folds[k][3],
+#                                        pairs_idx, stypes, zres, fold_means,
+#                                        E["y"], E["w"], args.tol)
+#             for l in layers for k in range(len(folds))
+#         )
+#         acc = {}
+#         for layer, fold_k, a in rows:
+#             acc[(layer, fold_k)] = a
+#         print(f"  centered abs: {datetime.now() - t0}", flush=True)
+#         out = {"metadata": base_metadata(
+#                    E, len(folds),
+#                    "absolute difference of syntax-mean-centered residuals; "
+#                    "type means estimated on the training vocab sets only "
+#                    "(leak-safe)"),
+#                "centered_abs": layer_stats(acc, layers, folds, len(layers))}
+#         with open(out_dir / "residual_centered.json", "w", encoding="utf-8") as f:
+#             json.dump(out, f, indent=2)
+#         print_summary(out["centered_abs"], layers, "centered abs")
+#         print(f"Wrote {out_dir / 'residual_centered.json'}")
+#         return
+# 
+#     # ---------- standard / flip mode ---------------------------------------
     t0 = datetime.now()
     diffs = ["signed"] if args.flip_train_order else ["signed", "abs"]
     flip_seed = 999 if args.flip_train_order else None
