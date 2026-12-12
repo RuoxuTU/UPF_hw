@@ -7,24 +7,19 @@ Does a 1.5B unidirectional base model know "who's the agent"? We (me, Gemini Neo
 - Behavioural check (uniform pseudo-likelihood readout): **281/400 = 70.2%**
 - Main probe (absolute differences, 20-fold joint OOD): the residual
   stream does not decode thematic roles above chance (peak 51.0%); only
-  one attention head is marginally significant (53.9%, Bonferroni)
-- Appendix comparison: signed differences decode strongly (residual peak
-  71.1%, best head 68.0%), but the order-invariant controls (absolute,
-  order-flipped) are at chance — the signed signal is a directional
-  artefact of the subtraction convention rather than abstract role
-  encoding
+  one attention head reaches significance (53.9%,p_Bonferroni=.0055)
+
 
 ## Repository
 
 ```
+├── 0_given_task/      # assignment text + starter sanity check
 ├── src/               # pipeline: generate_stimuli, rogue_dimension_control,
 │   │                  #   behavioural_check, extract_representations,
 │   │                  #   residual_probe, head_probe, utils,
 │   │                  #   make_result_figures
 ├── data/              # stimuli.json + generated artifacts
 ├── results/           # per-difference-type JSONs + figures
-├── 0_given_task/      # assignment text + starter sanity check
-├── z_denning_code/    # Denning et al. paper + code (reference) (This is stored locally and haven't been uploaded)
 ├── RUN.md             # full run instructions
 └── requirements.txt / environment.yml
 ```
@@ -43,9 +38,9 @@ figures). Quick start:
 
 ```bash
 python src/generate_stimuli.py
-python src/rogue_dimension_control.py --device cuda   # or CPU
-python src/behavioural_check.py --device cuda
-python src/extract_representations.py --device cuda
+python src/rogue_dimension_control.py 
+python src/behavioural_check.py 
+python src/extract_representations.py 
 cd src && python residual_probe.py --jobs -1 && python head_probe.py --jobs -1 \
         && python make_result_figures.py
 ```

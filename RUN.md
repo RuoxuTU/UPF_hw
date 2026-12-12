@@ -48,9 +48,6 @@ python make_result_figures.py
 Notes:
 - First run downloads `Qwen/Qwen2.5-1.5B` (~3 GB) to the HF cache
   (`HF_HOME` to relocate).
-- Smoke tests: `--limit` (behavioural: sets; extraction: sentences),
-  `residual_probe.py --layers 0,13,27 --limit-folds 4` and
-  `head_probe.py --layers 0,13,27 --limit-heads 3 --limit-folds 4`.
 - Reproducibility: stimuli generation deterministic (SEED=0); unit-stat
   corpus sampling SEED=0; extraction `torch.manual_seed(0)`; classifier
   and inner-CV seeds fixed (random_state=0).

@@ -1,5 +1,3 @@
-# DeCoR candidate exercise — argument representation in language models
-# Environment: conda env "upf_hw", Python 3.13.18, macOS (Apple Silicon), CPU only
 # Install with:  pip install -r requirements.txt
 # Python version is pinned in environment.yml, not here (pip cannot handle it).
 

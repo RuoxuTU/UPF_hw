@@ -36,12 +36,12 @@ Specific mid-to-upper-layer attention heads in Qwen2.5-1.5B may linearly encode 
 
 \section{Method}
 \subsection{Data}
-I create 50 sets of English sentences. Each set contains one verb and two names. Each verb–name combination constitutes a content word group, resulting in 50 content word groups in total. Each content word group is not reused across sets. For each set, I generate eight sentences by combining four sentence types with two role assignments. In R1, Name \textit{A} is the agent and Name \textit{B} is the patient. In R2, their roles are reversed. Every sentence begins with \texttt{"Note: "} to absorb attention-sink effects on the initial tokens \citep{xiao2024efficient} and ends with a period to provide a uniform representation extraction site. The eight sentences generated from the content word group \texttt{[like, Alice, Bob]} are as follows:
+I created 50 sets of English sentences. Each set contains one verb and two names. Each verb–name combination constitutes a content word group, resulting in 50 content word groups in total. Each content word group was not reused across sets. For each set, I generated eight sentences by combining four sentence types with two role assignments. In R1, Name \textit{A} is the agent and Name \textit{B} is the patient. In R2, their roles are reversed. Every sentence begins with \texttt{"Note: "} to absorb attention-sink effects on the initial tokens \citep{xiao2024efficient} and ends with a period to provide a uniform representation extraction site. The eight sentences generated from the content word group \texttt{[like, Alice, Bob]} are as follows:
 \begin{center}
 \small
 \begin{tabular}{ll ll}
-\multicolumn{2}{c}{\textbf{R1: Alice as Subject}} &
-\multicolumn{2}{c}{\textbf{R2: Bob as Subject}} \\[4pt]
+\multicolumn{2}{c}{\textbf{R1: Alice as Agent}} &
+\multicolumn{2}{c}{\textbf{R2: Bob as Agent}} \\[4pt]
 
 AS (active simple) & {Note: Alice likes Bob.} &
 {Note: Bob likes Alice.} \\
@@ -116,38 +116,38 @@ $(\mathrm{CO}_{\mathrm{R1}}, \mathrm{PS}_{\mathrm{R2}})$
 \caption{Distribution of the 24 cross-structural sentence pairs within each set by thematic-role consistency and surface name order.}
 \label{tab:pair_matrix}
 \end{table}
-Pairing these eight sentences with one another, while excluding pairs that share the same syntactic structure and differ only in the positions of the participants (e.g., AS\_R1 and AS\_R2), yields 24 cross-structural pairs per set, as shown in Table~\ref{tab:pair_matrix}. Across all 50 sets, this results in a total of 1,200 cross-structural pairs. We can see that the four cells are not evenly distributed along the diagonal. This creates a potential shortcut that a classifier relying solely on name order could predict (y=0) whenever the name order remains unchanged or (y=1) whenever it flips. Under this strategy, the classifier would correctly predict 16 out of 24 pairs (8 + 8), \textbf{achieving 66.7\% accuracy without learning the underlying structural relationships}. To eliminate this confound, I assign a weight of 2.0 to each structure combination that contributes only four pairs to the matrix, and a weight of 1.0 to the remaining combinations. This adjustment equalizes the weighted counts across all four cells (8.0 each), reducing the accuracy of the name-order-based heuristic to 50\%.
+Pairing these eight sentences with one another, while excluding pairs that share the same syntactic structure and differ only in the positions of the participants (e.g., AS\_R1 and AS\_R2), yielded 24 cross-structural pairs per set, as shown in Table~\ref{tab:pair_matrix}. Across all 50 sets, this resulted in a total of 1,200 cross-structural pairs. We can see that the four cells are not evenly distributed along the diagonal. This created a potential shortcut that a classifier relying solely on name order could predict (y=0) whenever the name order remains unchanged or (y=1) whenever it flips. Under this strategy, the classifier would correctly predict 16 out of 24 pairs (8 + 8), \textbf{achieving 66.7\% accuracy without learning the underlying structural relationships}. To eliminate this confound, I assigned a weight of 2.0 to each structure combination that contributes only four pairs to the matrix, and a weight of 1.0 to the remaining combinations. This adjustment equalized the weighted counts across all four cells (8.0 each), reducing the accuracy of the name-order-based heuristic to 50\%.
 \subsection{Representation Extraction}
-In this step, \citet{denning2026language} normalize each hidden unit to avoid the influence of rogue dimensions \citep{timkey2021all}. Following their approach, I pass the natural English reference sentences from the Corpus of Contemporary American English (COCA) provided in their repository through Qwen2.5-1.5B in evaluation mode. Representations are extracted at the final token position of each sentence. From these COCA reference activations, I compute the dimension-wise mean $\mu_{\text{ref}}$ and standard deviation $\sigma_{\text{ref}}$ for every hidden unit.
+In this step, \citet{denning2026language} normalize each hidden unit to avoid the influence of rogue dimensions \citep{timkey2021all}. Following their approach, I passed the natural English reference sentences from the Corpus of Contemporary American English (COCA) provided in their repository through Qwen2.5-1.5B in evaluation mode. Activations were aggregated over all token positions of each reference sentence. From these COCA reference activations, I computed the dimension-wise mean $\mu_{\text{ref}}$ and standard deviation $\sigma_{\text{ref}}$ for every hidden unit.
 
-I then pass all 400 stimulus sentences through Qwen2.5-1.5B and extract two sets of representations at the sentence-final period token (\texttt{.}) across all 28 Transformer layers:
+I then passed all 400 stimulus sentences through Qwen2.5-1.5B and extracted two sets of representations at the sentence-final period token (\texttt{.}) across all 28 Transformer layers:
 \begin{itemize}
     \item \textbf{Residual stream ($h_l \in \mathbb{R}^{1536}$):} the hidden-state output vector at the end of each Transformer block $l \in \{1, \dots, 28\}$.
     \item \textbf{Attention head outputs ($z_{l,h} \in \mathbb{R}^{128}$):} the value-projected output vector of each individual head $h \in \{1, \dots, 12\}$ immediately prior to the output projection (\texttt{o\_proj}) that sums head contributions into the residual stream.
 \end{itemize}
-Finally, each extracted vector $z$ is z-score normalized dimension-by-dimension using the COCA statistics:
+Finally, each extracted vector $z$ was z-score normalized dimension-by-dimension using the COCA statistics:
 \begin{equation}
     \tilde{\mathbf{z}} = \frac{\mathbf{z} - \mu_{\text{ref}}}{\sigma_{\text{ref}} + \epsilon},
 \end{equation}
 where $\epsilon = 10^{-8}$ guards against division by zero on near-constant units. Computing $\mu_{\text{ref}}$ and $\sigma_{\text{ref}}$ from external natural text captures the model's baseline rogue-dimension scale while avoiding cross-fold data leakage.
 \subsection{Probing}
-I represent each sentence pair (pairs in Table~\ref{tab:pair_matrix}) by the element-wise absolute difference between the two COCA-normalized sentence vectors\footnote{In Denning et al.'s current realeased code, their input is the signed difference between the two vectors. I tested both signed and absolute differences plus two more variants (syntax-mean-centered absolute difference and order-flipped absolute difference). The results are reported in the Appendix. Also, I emailed Denning and he confirmed that the absolute difference is the final input for their probe, so I used the absolute difference as the input to my probe.}:
+I represented each sentence pair (pairs in Table~\ref{tab:pair_matrix}) by the element-wise absolute difference between the two COCA-normalized sentence vectors\footnote{In Denning et al.'s current released code, their input is the signed difference between the two vectors. I tested both signed and absolute differences plus one more variant. The results are reported in the Appendix. I used the absolute difference here.}:
 \begin{equation}
 \mathbf{x} = \left|\tilde{\mathbf{z}}(S_1)-\tilde{\mathbf{z}}(S_2)\right|.
 \end{equation}
-This feature records how much the two sentences differ on each dimension. The probe is trained to classify each pair as having the same agent–patient assignment (y=1) or reversed assignments (y=0).
+This feature records how much the two sentences differ on each dimension. The probe was trained to classify each pair as having the same agent–patient assignment (y=1) or reversed assignments (y=0).
 
-I train separate L2-regularized logistic regression probes for each residual-stream layer and each attention head. Evaluation uses 20 outer folds. In each fold, one sentence type and one group of 10 vocabulary sets are held out. The probe is trained on 480 pairs from the other 40 sets and tested on 120 pairs from the held-out sets that involve the held-out sentence type.
+I trained separate L2-regularized logistic regression probes for each residual-stream layer and each attention head. Evaluation used 20 outer folds. In each fold, one sentence type and one group of 10 vocabulary sets are held out. The probe was trained on 480 pairs from the other 40 sets and tested on 120 pairs from the held-out sets that involve the held-out sentence type.
 
-The feature scaler is fitted on the outer training data and then applied to the test data. I select the regularization strength from five candidate values using stratified five-fold cross-validation within the training data. Training examples receive the sample weights specified by the pair design. I measure performance as test-set accuracy, with 50\% as the chance level.
+The feature scaler was fitted on the outer training data and then applied to the test data. I selected the regularization strength from five candidate values using stratified five-fold cross-validation within the training data. Training examples received the sample weights specified by the pair design. I measured performance as test-set accuracy, with 50\% as the chance level.
 
 \section{Results}
 \subsection{Behavioral Check}
-I evaluate the model’s ability to identify the agent in each stimulus sentence using a pseudo-likelihood comparison. For each of the 400 sentences, I score two candidate continuations: “[agent] is the one who [verb] the other person” and “[patient] is the one who [verb] the other person.” The continuation format is the same for all four sentence types. The model predict the agent as the person whose continuation has the higher mean log-probability.
+I evaluated the model’s ability to identify the agent in each stimulus sentence using a pseudo-likelihood comparison. For each of the 400 sentences, I scored two candidate continuations: “[agent] is the one who [verb] the other person” and “[patient] is the one who [verb] the other person.” The continuation format is the same for all four sentence types. The model predicting the agent as the person whose continuation had the higher mean log-probability.
 
-The model identifies the agent correctly in 281/400 cases (70.2\%). Accuracy by sentence type is [AS: 86.0\%], [CS: 73.0\%], [PS: 68.0\%], and [CO: 54.0\%]. Both role assignments within a set and sentence type are correct in 99/200 minimal pairs.
+The model identified the agent correctly in 281/400 cases (70.2\%). Accuracy by sentence type was [AS: 86.0\%], [CS: 73.0\%], [PS: 68.0\%], and [CO: 54.0\%]. Both role assignments within a set and sentence type were correct in 99/200 minimal pairs.
 \subsection{Probing}
-The findings provide limited support for the hypothesis. As shown in Figure~\ref{fig:probing}, in the decoder-only Qwen2.5-1.5B, the residual-stream probes did not decode thematic roles significantly above chance, consistent with \citet{denning2026language}'s finding for BERT. Among the 336 attention heads, only one was significant after Bonferroni correction, reaching 53.9\% accuracy. Although this result passes the corrected significance threshold, the improvement over chance is small and is confined to a single head. It therefore offers weak evidence that thematic role information is linearly decodable from a specific head output. In contrary, Denning et al. found evidence of robust decoding across multiple heads in BERT. Therefore, the result here is weakly compatible with the possibility that role information is more accessible in an individual head output than in the aggregated residual streamr.
+The findings provide limited support for the hypothesis. As shown in Figure~\ref{fig:probing}, in the decoder-only Qwen2.5-1.5B, the residual-stream probes did not decode thematic roles significantly above chance, consistent with \citet{denning2026language}'s finding for BERT. Among the 336 attention heads, only one was significant after Bonferroni correction, reaching 53.9\% accuracy. Although this result passes the corrected significance threshold, the improvement over chance is small and is confined to a single head. It therefore offers weak evidence that thematic role information is linearly decodable from a specific head output. In contrast, Denning et al. found evidence of robust decoding across multiple heads in BERT. Therefore, the result here is weakly compatible with the possibility that role information is more accessible in an individual head output than in the aggregated residual stream.
 
 \begin{figure}[t]
   \centering
@@ -157,17 +157,17 @@ The findings provide limited support for the hypothesis. As shown in Figure~\ref
   \begin{minipage}{0.48\textwidth}
     \includegraphics[width=\textwidth]{../results/figures/head_heatmap_abs.png}
   \end{minipage}
-  \caption{Absolute-difference probe accuracy for the residual stream (left) and the 336 attention heads (right).}
+  \caption{Probe accuracy for the residual stream (left) and the 336 attention heads (right).}
   \label{fig:probing}
 \end{figure}
 
 \section{Conclusion and Limitations}
-In this mini project, the behavioral check showed that Qwen2.5-1.5B can often identify thematic roles, but its performance is uneven across constructions. The probing provide limited support for the proposed hypothesis. For residual-stream accuracy, no layer is significantly above chance, which is consistent with Denning et al.'s finding of weak or inconsistent thematic-role decoding from residual-stream representations. Among the attention heads tested, only one mid-layer head reached significance, but its improvement over chance is small and is isolated to one head. It therefore offers preliminary evidence that a specific head output in Qwen2.5-1.5B support above-chance linear decoding, but it does not show as robust decoding across multiple heads as in Denning et al.'s work.
+In this mini project, the behavioral check showed that Qwen2.5-1.5B can often identify thematic roles, but its performance is uneven across constructions. The probing provides limited support for the proposed hypothesis. For residual-stream accuracy, no layer was significantly above chance, which is consistent with Denning et al.'s finding of weak or inconsistent thematic-role decoding from residual-stream representations. Among the attention heads tested, only one mid-layer head reached significance, but its improvement over chance is small and is isolated to one head. It therefore offers preliminary evidence that a specific head output in Qwen2.5-1.5B support above-chance linear decoding, but it does not show decoding as robust as that reported by Denning et al.'s work.
 
-There are three limitations to this exploratory mini project. First, the stimuli only cover four senence types and 50 lexical sets, which is a small sample. Second, I tested only in one causal model, so if I want to generalize the findings and compare the decoding performance across bidirectional and unidirectional models, more models should be tested. Third, self-compiled stimuli should be validated by human participants to ensure that the intended thematic roles can be reliably idenified.
+There are three limitations to this exploratory mini project. First, the stimuli only cover four sentence types and 50 lexical sets, which is a small sample. Second, I tested only in one causal model, so if I want to generalize the findings and compare the decoding performance across bidirectional and unidirectional models, more models should be tested. Third, self-compiled stimuli should be validated by human participants to ensure that the intended thematic roles can be reliably identified.
 
 \section{AI tool statement}
-
+I mainly used GPT Luna and Gemini Neon to discuss experimental design and polish my writing. For the coding part, I used the Claude Code extension in vs code, connected to DeepSeek V4.1 Flash and V4 Pro, to generate the code. I manually checked the code.
 
 \smallskip
 \noindent\textbf{Code and data:} \url{https://github.com/RuoxuTU/UPF_hw}
@@ -177,22 +177,17 @@ There are three limitations to this exploratory mini project. First, the stimuli
 
 \section{Appendix}
 \paragraph{Different difference variants for probing.}
-I first tested signed differences because the version of Denning et al.'s code that I initially inspected used the feature $\mathbf{z}(S_1)-\mathbf{z}(S_2)$. In my implementation, the order of the two sentences was fixed by the pair table: $S_1$ was the first sentence listed and $S_2$ the second. For example, a same-role pair could be represented as $\mathrm{AS}{R1}-\mathrm{CS}{R1}$, whereas a reversed-role pair could be represented as $\mathrm{AS}{R1}-\mathrm{PS}{R2}$. The order was specified by the table rather than randomized.
+I first tested signed differences because the version of Denning et al.'s code that I initially inspected used the feature $\mathbf{z}(S_1)-\mathbf{z}(S_2)$. In my implementation, pair order was fixed by role assignment. Reversed-role pairs placed R1 in $S_1$ and R2 in $S_2$ (e.g., $\mathrm{AS}_{\mathrm{R1}}-\mathrm{PS}_{\mathrm{R2}}$), while same-role pairs used the same assignment in both sentences (e.g., $\mathrm{AS}_{\mathrm{R1}}-\mathrm{CS}_{\mathrm{R1}}$). Thus, the sign depended on this ordering.
 
-As shown in Figure \ref{fig:appendix_residual}, mean accuracy with signed differences across residual-stream layers was 60.4\% (range: 49.0--71.1\%), with 21 of 28 layers surviving Bonferroni correction. In Figure \ref{fig:appendix_heads}, 57 of 336 heads survived correction. However, the sign of each feature dimension only indicates which sentence, under the chosen $S_1/S_2$ order, had the larger activation on that dimension. Since the labels distinguish same-role from reversed-role pairs, this sign has no straightforward, independently defined semantic interpretation.
+As shown in Figure \ref{fig:appendix_residual}, mean accuracy with signed differences across residual-stream layers was 60.4\% (range: 49.0--71.1\%), with 21 of 28 layers surviving Bonferroni correction. In Figure \ref{fig:appendix_heads}, 57 of 336 heads survived correction. However, the sign of each feature dimension only indicates which sentence, under the chosen $S_1/S_2$ order, had the larger activation on that dimension. Since the labels distinguish same-role from reversed-role pairs, this sign has no straightforward, independently defined semantic interpretation. I therefore ran one more difference variant. I multiplied the signed feature vectors of a random half of the training pairs by $-1$, leaving the test features and labels unchanged. This is equivalent to reversing the subtraction order for those training pairs. Mean accuracy then fell to 49.2\% across residual-stream layers and 50.2\% across attention heads; no layer or head remained significant. This indicates that the signed-difference results depended on a consistent pair-order convention, but the pair-order is hard to interpret.
 
-I therefore ran two more difference variants. First, for the order-randomization control, I multiplied the signed feature vectors of a random half of the training pairs by $-1$, leaving the test features and labels unchanged. This is equivalent to reversing the subtraction order for those training pairs. Mean accuracy then fell to 49.2\% across residual-stream layers and 50.2\% across attention heads; no layer or head remained significant. This indicates that the signed-difference results depended on a consistent pair-order convention.
-
-Second, in the syntax-mean-centred analysis, I subtracted each sentence type's mean representation, estimated from the training vocabulary sets in each fold, from each sentence vector. I then computed the absolute difference between the two centred vectors. Residual-stream accuracy averaged 48.3\%, with no layer surviving correction. Attention-head accuracy averaged 49.4\%; three of the 336 heads survived correction, although the overall mean remained near chance. Thus, removing the average representation associated with each sentence type eliminated above-chance decoding in the residual stream and left only a small number of significant heads.
-
-Finally, Denning confirmed in his reply that the absolute difference was the intended feature in the final version of his probe. I therefore use absolute differences in the main analysis. This representation is invariant to whether $S_1$ or $S_2$ is listed first and avoids assigning a semantic interpretation to an arbitrary subtraction sign.
+Finally, Denning confirmed in his reply that the absolute difference was the exact feature in the final version of his probe. I therefore used absolute differences in the main analysis. This representation is insensitive to which sentence is listed first and avoids assigning a semantic interpretation to an arbitrary subtraction sign.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.85\textwidth]{../results/figures/residual_comparison.png}
-  \caption{Residual-stream decoding accuracy for the four difference
-  variants: signed, absolute, order-flipped, and syntax-mean-centered
-  absolute.}
+  \caption{Residual-stream decoding accuracy for the three difference
+  variants: signed, absolute, and order-flipped.}
   \label{fig:appendix_residual}
 \end{figure}
 
@@ -208,9 +203,9 @@ Finally, Denning confirmed in his reply that the absolute difference was the int
   \begin{minipage}{0.48\textwidth}
     \includegraphics[width=\textwidth]{../results/figures/head_heatmap_flipped.png}
   \end{minipage}
-  \caption{Attention-head decoding accuracy for the four difference
-  variants (top left: signed; top right: absolute; bottom left:
-  order-flipped; bottom right: syntax-mean-centered absolute).}
+  \caption{Attention-head decoding accuracy for the three difference
+  variants (top left: signed; top right: absolute; bottom:
+  order-flipped).}
   \label{fig:appendix_heads}
 \end{figure}
 
